@@ -141,6 +141,14 @@ Uploaded CMS media has required alternative text and a `rightsConfirmed` marker.
 
 The current manifest and data map are `apps/storefront/public/media/instagram/manifest.json` and `apps/storefront/src/data/instagramProducts.ts`; editorial display is in `InstagramEditorialProducts.tsx`. The set includes examples across all seven labels and links back to source Instagram posts. These are reference/editorial assets rather than a verified commerce catalog. Confirm rights/credits with the owner before production. Do not treat captions or public post descriptions as authoritative product specs, stock, or prices.
 
+### Demo catalogue and catalogue fixes (December 2026)
+
+- `apps/medusa/src/scripts/seed.ts` seeds an idempotent demo catalogue (11 products, 6 Lopa Fashion) from `demo-catalogue.ts`; `remove-demo.ts` removes it. Photos live in `apps/storefront/public/media/catalogue/`. Prices and stock are placeholders (`metadata.demo = true`). See RUNBOOK → Demo catalogue.
+- Fixed: the publish validator rejected every published product with options, because Query returns option values as `{ id, value }` records, not strings (`apps/medusa/src/utils/product-validation.ts`). This blocked publishing from the Medusa admin too.
+- Fixed: the storefront requested `fields=…,metadata,…`; Medusa reads a bare field as "only these fields", so products arrived with no title, handle, description or options and tiles linked to `/p/undefined` (`apps/storefront/src/lib/store.ts`, guarded by `store-fields.test.ts`).
+- `@lopaworld/types` adds a `require` export to its compiled `dist`, so `medusa exec` (ts-node, CommonJS) can load it in development; the seed scripts build it first. Next.js still resolves the TypeScript source.
+- Catalogue motion: staggered tile entrance and scroll-driven reveals, hover zoom and title underline, label-hero line and mosaic reveals, and a tile → PDP shared-image morph with React `<ViewTransition>`. All are CSS or browser-native and switch off under `prefers-reduced-motion`. Axe checks in e2e wait for time-based animations first (`e2e/support/settle.ts`).
+
 ## Local development
 
 ### Prerequisites and first run

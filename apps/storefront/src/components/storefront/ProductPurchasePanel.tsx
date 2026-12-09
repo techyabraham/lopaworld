@@ -36,6 +36,8 @@ export function ProductPurchasePanel({ product, sizeGuide, saveItem }: { product
   const available = Boolean(variant && variantIsAvailable(variant, madeToOrder));
   const price = displayPrice(options, variants, selection, variant);
   const priceText = price?.calculated_amount !== undefined ? formatPrice(price.calculated_amount, price.currency_code ?? 'NGN') : null;
+  // "From" only when sizes or colours actually differ in price.
+  const priceVaries = new Set(variants.map((candidate) => candidate.calculated_price?.calculated_amount).filter((amount) => typeof amount === 'number')).size > 1;
   const variantPriced = variant?.calculated_price?.calculated_amount !== undefined;
   const cta = addToBagLabel({ busy, options, selection, variant, available, priced: variantPriced });
   const canAdd = Boolean(variant && available && variantPriced && !busy);
@@ -87,7 +89,7 @@ export function ProductPurchasePanel({ product, sizeGuide, saveItem }: { product
   }
 
   return <section className="purchase-panel" aria-label="Choose product options">
-    {priceText && <p className="purchase-price" aria-live="polite">{variant || options.length === 0 ? priceText : `From ${priceText}`}</p>}
+    {priceText && <p className="purchase-price" aria-live="polite">{variant || options.length === 0 || !priceVaries ? priceText : `From ${priceText}`}</p>}
     <div ref={optionsRef} className="purchase-options">{options.map((option) => {
       const key = optionKey(option);
       const kind = optionKind(option);

@@ -20,6 +20,10 @@ export type PublishedProductCandidate = {
   variants?: ProductVariant[] | null;
 };
 
+function optionValue(value: unknown): unknown {
+  return value && typeof value === 'object' && 'value' in value ? (value as { value?: unknown }).value : value;
+}
+
 export function validateProductForPublishing(product: PublishedProductCandidate): string[] {
   const errors: string[] = [];
   const title = typeof product.title === 'string' && product.title.trim() ? product.title : product.id;
@@ -45,7 +49,9 @@ export function validateProductForPublishing(product: PublishedProductCandidate)
   if (!options.length) errors.push(`${title}: add at least one product option (for example, size or a named one-size option).`);
   options.forEach((option, index) => {
     if (typeof option.title !== 'string' || !option.title.trim()) errors.push(`${title}: product option ${index + 1} needs a title.`);
-    if (!Array.isArray(option.values) || !option.values.length || option.values.some((value) => typeof value !== 'string' || !value.trim())) {
+    // Query returns option values as { id, value } records; workflow inputs pass plain strings.
+    const values = Array.isArray(option.values) ? option.values.map(optionValue) : [];
+    if (!values.length || values.some((value) => typeof value !== 'string' || !value.trim())) {
       errors.push(`${title}: product option ${index + 1} needs at least one non-empty value.`);
     }
   });

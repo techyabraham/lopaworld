@@ -8,7 +8,7 @@ import { formatPrice, variantIsAvailable } from '../../lib/product-options';
 import type { AddAllItem } from '../../lib/add-all';
 import { canonical, jsonLd } from '../../lib/seo';
 import { ProductPurchasePanel } from './ProductPurchasePanel';
-import { ProductGrid } from './ProductGrid';
+import { ProductGrid, productImageTransition } from './ProductGrid';
 import { AddAllButton } from './CompleteTheEntrance';
 import { text } from './content';
 import { TrackEvent } from '../site/TrackEvent';
@@ -99,7 +99,7 @@ export async function ProductPage({ handle }: { handle: string }) {
     <TrackEvent name="product_view" params={{ item_id: product.id, item_name: product.title, item_label: label ?? 'unknown' }} />
     <Breadcrumb items={[...crumbs, { label: product.title }]} />
     <div className="product-layout">
-      <div className="product-gallery">{images.length ? <Gallery images={images} /> : <div className="product-image-blank" aria-hidden="true" />}</div>
+      <div className="product-gallery">{images.length ? <Gallery images={images} transitionName={productImageTransition(product.handle)} /> : <div className="product-image-blank" aria-hidden="true" />}</div>
       <div className="product-info">
         <div className="product-heading">
           {label && <Link className="lw-eyebrow product-label-link" href={`/l/${label}`}>{labelName(label)}</Link>}

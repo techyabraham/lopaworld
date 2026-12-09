@@ -26,12 +26,25 @@ The first Medusa boot performs its application initialization/migrations. Create
 - If another PostgreSQL already listens on 5432 (on the original workstation, a native Windows PostgreSQL 18 service does), set `POSTGRES_HOST_PORT=5434` in `.env` and use port 5434 in `DATABASE_URL`. Otherwise `pnpm infra:up` cannot bind the port, and connections reach the other server (the source of the earlier `28P01` errors).
 - `pnpm db:verify:up` starts a disposable, empty PostgreSQL 17 on `127.0.0.1:5433` (Compose project `lopaworld-verify`, tmpfs, no volume) for proving migrations; `pnpm db:verify:down` discards it. Example: `DATABASE_URL=postgres://verify:verify@127.0.0.1:5433/lopaworld_verify pnpm payload migrate`.
 - `pnpm typecheck`, `pnpm lint`, and `pnpm build` run workspace quality checks.
-- `pnpm test` runs the Vitest unit tests (storefront: `apps/storefront/src/**/*.test.ts`).
+- `pnpm test` runs the Vitest unit tests (storefront: `apps/storefront/src/**/*.test.ts`; Medusa: `apps/medusa/src/**/*.test.ts`).
 - `pnpm tokens:check` verifies all seven provisional accent themes against the WCAG AA contrast threshold.
 - `pnpm test:e2e` runs Playwright and axe checks for `/dev/type` and `/dev/ui`; the galleries return 404 in production.
 - `python packages/ui/scripts/check-font-glyphs.py` verifies the variable font axes and that Noto Serif covers sample glyphs missing from Bodoni Moda and DM Sans.
 - `seed/demo-labels.json` contains synthetic local-only label records. The application never imports these automatically; do not use the file in production.
 - Payload owns editorial collections and the reorderable Homepage Layout global. Its Preview button opens `/preview/homepage` using a draft-mode cookie created by the secret-protected `/api/preview/homepage` route.
+
+## Demo catalogue
+
+A demo catalogue makes every label page, listing, PDP and the bag work before the real catalogue exists: 11 products (6 Lopa Fashion, one for each other label) built from Lopaworld's own Instagram posts. Photos are served by the storefront from `apps/storefront/public/media/catalogue/` (provenance in its `manifest.json`); product data is in `apps/medusa/src/scripts/demo-catalogue.ts`. **Prices, size runs, stock, lead times and the ₦5,000 "Demo delivery" option are placeholders**, and every product carries `metadata.demo = true`.
+
+The seed is idempotent. It creates only what is missing (NGN currency, sales channel, Nigeria region, Lagos studio stock location, demo delivery option, publishable key, categories, "The Drop" collection, products and stock levels) and never edits existing records, so running it twice changes nothing.
+
+- Local: `pnpm --filter @lopaworld/medusa seed:demo`; remove with `pnpm --filter @lopaworld/medusa seed:demo:remove`.
+- Coolify (production image): in the `medusa` service terminal run
+  `LOPAWORLD_DEMO_SEED=yes DEMO_IMAGE_BASE_URL=https://<storefront-origin> ./node_modules/.bin/medusa exec ./src/scripts/seed.js`.
+  Remove with `./node_modules/.bin/medusa exec ./src/scripts/remove-demo.js`. Without `LOPAWORLD_DEMO_SEED=yes` the seed refuses to run in production. `DEMO_IMAGE_BASE_URL` defaults to the first `STORE_CORS` origin.
+- If the seed created the publishable key, it logs it: set `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` and rebuild the storefront.
+- Removal deletes demo products, and demo categories and collections left empty; region, stock location, delivery option and key stay because the real catalogue needs them.
 
 ## Environment and secrets
 

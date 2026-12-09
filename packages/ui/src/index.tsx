@@ -1,7 +1,7 @@
 'use client';
 
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactElement, ReactNode, SelectHTMLAttributes } from 'react';
-import { cloneElement, isValidElement, useEffect, useId, useRef, useState } from 'react';
+import { ViewTransition, cloneElement, isValidElement, useEffect, useId, useRef, useState } from 'react';
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'quiet' };
 export function Button({ variant = 'primary', className, ...props }: ButtonProps) {
@@ -132,7 +132,8 @@ export function ColourSwatch({ colours, value, onChange, label = 'Choose a colou
 export function QuantityStepper({ value, onChange, max = 99 }: { value: number; onChange: (value: number) => void; max?: number }) {
   return <div className="lw-quantity" role="group" aria-label="Quantity"><button type="button" aria-label="Decrease quantity" disabled={value <= 1} onClick={() => onChange(Math.max(1, value - 1))}>−</button><output aria-live="polite" aria-label="Quantity">{value}</output><button type="button" aria-label="Increase quantity" disabled={value >= max} onClick={() => onChange(Math.min(max, value + 1))}>+</button></div>;
 }
-export function Gallery({ images }: { images: Array<{ src: string; alt: string }> }) {
+/** `transitionName` names the first image so a product tile with the same name morphs into it on navigation. */
+export function Gallery({ images, transitionName }: { images: Array<{ src: string; alt: string }>; transitionName?: string }) {
   const [zoomIndex, setZoomIndex] = useState<number | null>(null);
   const [visible, setVisible] = useState(0);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -140,7 +141,9 @@ export function Gallery({ images }: { images: Array<{ src: string; alt: string }
   const zoomed = zoomIndex === null ? undefined : images[zoomIndex];
   const onScroll = () => { const track = trackRef.current; if (track?.clientWidth) setVisible(Math.round(track.scrollLeft / track.clientWidth)); };
   return <div className="lw-gallery" aria-roledescription="carousel" aria-label="Product images">
-    <div ref={trackRef} className="lw-gallery-grid" onScroll={onScroll}>{images.map((image, i) => <button key={image.src} type="button" className="lw-gallery-zoom" aria-roledescription="slide" aria-label={`Enlarge image ${i + 1} of ${images.length}`} onClick={() => setZoomIndex(i)}><img src={image.src} alt={image.alt} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" /></button>)}</div>
+    <div ref={trackRef} className="lw-gallery-grid" onScroll={onScroll}>{images.map((image, i) => <button key={image.src} type="button" className="lw-gallery-zoom" aria-roledescription="slide" aria-label={`Enlarge image ${i + 1} of ${images.length}`} onClick={() => setZoomIndex(i)}>{i === 0 && transitionName
+      ? <ViewTransition name={transitionName} share="morph" default="none"><img src={image.src} alt={image.alt} loading="eager" decoding="async" /></ViewTransition>
+      : <img src={image.src} alt={image.alt} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />}</button>)}</div>
     {images.length > 1 && <div className="lw-gallery-dots" aria-hidden="true">{images.map((image, i) => <span key={image.src} aria-current={visible === i} />)}</div>}
     {zoomed && <Modal title="Product image" onClose={() => setZoomIndex(null)}><img className="lw-gallery-main" src={zoomed.src} alt={zoomed.alt} /></Modal>}
   </div>;

@@ -562,3 +562,67 @@ html[data-save-data] .product-tile-alt { display: none; }
 .entrance-hero, .label-hero { overflow-x: clip; }
 .gallery-section > h2, .gallery-section h3 { font-family: var(--font-interface), Arial, sans-serif; font-size: 0.8125rem; font-weight: 700; letter-spacing: var(--tracking-label); text-transform: uppercase; }
 .gallery-section > h2 { margin: 0 0 var(--space-4); color: var(--muted); }
+
+/* ── Catalogue motion ──────────────────────────────────────────────────────────────────────
+   Every animation lives inside prefers-reduced-motion: no-preference. Without it (or without
+   scroll-driven animation support) tiles and heroes simply render in place. Only transform,
+   opacity and clip-path animate, so nothing reflows. */
+:root { --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1); }
+
+/* Tile placeholder: a slow sheen on the label tone until the photo paints over it. */
+.product-tile-media { isolation: isolate; }
+.product-tile-media::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 14%) 50%, transparent 65%) 0 0 / 250% 100% no-repeat; }
+.product-tile-badge { z-index: 2; box-shadow: 0 0 0 1px rgb(15 14 13 / 8%); backdrop-filter: blur(6px); background: rgb(247 246 243 / 88%); }
+.product-tile-badge[data-variant="signal"] { background: var(--signal); }
+
+/* Tile text: price under the title on two-up phone grids, beside it from 640px. */
+@media (max-width: 639px) { .product-tile-meta { flex-direction: column; gap: 4px; } }
+.product-title { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size var(--motion-slow) var(--ease-standard); justify-self: start; }
+.product-tile-link:hover .product-title, .product-tile-link:focus-visible .product-title { background-size: 100% 1px; }
+
+/* Category rail: the underline grows from the left. */
+.category-rail a { position: relative; border-bottom-color: transparent !important; }
+.category-rail a::after { content: ""; position: absolute; inset: auto 0 -1px; height: 3px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform var(--motion-slow) var(--ease-out-expo); }
+.category-rail a:hover::after { transform: scaleX(0.35); }
+.category-rail a[aria-current]::after { transform: scaleX(1); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .product-tile-media::before { animation: lw-sheen 1.6s linear 4; }
+  .product-tile-media img { transition: transform 900ms var(--ease-out-expo), opacity var(--motion-slow) var(--ease-standard); }
+  @media (hover: hover) and (min-width: 1024px) {
+    .product-tile-link:hover .product-tile-media img, .product-tile-link:focus-visible .product-tile-media img { transform: scale(1.045); }
+  }
+
+  /* First rows rise in, staggered; later tiles reveal as they enter the viewport. */
+  .product-tile[data-reveal="load"] { animation: lw-rise 800ms var(--ease-out-expo) calc(var(--i, 0) * 70ms + 80ms) both; }
+  @supports (animation-timeline: view()) {
+    .product-tile[data-reveal="scroll"] { animation: lw-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+  }
+  .product-tile-badge { animation: lw-badge-in 600ms var(--ease-out-expo) calc(var(--i, 0) * 70ms + 450ms) both; }
+
+  /* Label hero: masked line reveal, then the mosaic wipes up into place. */
+  .label-hero .label-hero-eyebrow { animation: lw-fade 700ms var(--ease-standard) 80ms both; }
+  .lw-line > span { animation: lw-line-up 1000ms var(--ease-out-expo) calc(var(--i, 0) * 110ms + 120ms) both; }
+  .label-hero-voice, .label-hero-intro { animation: lw-fade 900ms var(--ease-standard) 520ms both; }
+  .label-mosaic img { animation: lw-wipe 1100ms var(--ease-out-expo) calc(var(--i, 0) * 140ms + 200ms) both; }
+  .label-mosaic img:first-child { animation: lw-wipe 1100ms var(--ease-out-expo) 200ms both, lw-settle 2400ms var(--ease-out-expo) 200ms both; }
+
+  .catalog-toolbar, .category-rail { animation: lw-fade 700ms var(--ease-standard) 300ms both; }
+
+  /* Tile → PDP shared image (React <ViewTransition share="morph">). */
+  ::view-transition-group(.morph) { animation-duration: 520ms; animation-timing-function: var(--ease-out-expo); }
+  ::view-transition-image-pair(.morph) { animation-name: lw-morph-blur; }
+}
+
+/* Masked lines need the clip at all times; the inner span is what moves. */
+.lw-line { display: block; overflow: clip; padding-bottom: 0.04em; margin-bottom: -0.04em; }
+.lw-line > span { display: block; }
+
+@keyframes lw-rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes lw-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lw-line-up { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes lw-wipe { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes lw-settle { from { transform: scale(1.12); } to { transform: none; } }
+@keyframes lw-badge-in { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+@keyframes lw-sheen { from { background-position: 125% 0; } to { background-position: -125% 0; } }
+@keyframes lw-morph-blur { 35% { filter: blur(3px); } }

@@ -1,0 +1,110 @@
+{
+  "purpose": "Demo catalogue product photos (3:4, max 1200x1600, progressive JPEG). Used by apps/medusa/src/scripts/demo-catalogue.ts.",
+  "usageRightsStatus": "Lopaworld’s own public Instagram posts. Not independently verified for production use; confirm with the owner and the credited photographers/clients before launch (see docs/OPEN_ITEMS.md).",
+  "items": [
+    {
+      "product": "fashion-crochet-dress",
+      "post": "https://www.instagram.com/lopafashion/p/Dc03A3ejXvV/",
+      "files": [
+        "fashion-crochet-dress-01.jpg",
+        "fashion-crochet-dress-02.jpg",
+        "fashion-crochet-dress-03.jpg",
+        "fashion-crochet-dress-04.jpg"
+      ],
+      "method": "Cropped from the repo photos in /media/instagram (lopaworld-crochet-dress-01…04). Watermark: LOPA FASHION."
+    },
+    {
+      "product": "fashion-mustard-set",
+      "post": "https://www.instagram.com/lopafashion/p/DcwAThIjdsc/",
+      "files": [
+        "fashion-mustard-set-01.jpg",
+        "fashion-mustard-set-02.jpg"
+      ],
+      "method": "Cropped from /media/instagram/lopafashion-mustard-embroidered-set-01.jpg; -02 is an embroidery detail crop."
+    },
+    {
+      "product": "fashion-monochrome-set",
+      "post": "https://www.instagram.com/lopafashion/reel/Dc6CTNqN_Up/",
+      "files": [
+        "fashion-monochrome-set-01.jpg",
+        "fashion-monochrome-set-02.jpg"
+      ],
+      "method": "Still frames from the reel video (720x1280), captured 9 Dec 2026."
+    },
+    {
+      "product": "fashion-resort-jumpsuit",
+      "post": "https://www.instagram.com/lopafashion/reel/DIB2siItvol/",
+      "files": [
+        "fashion-resort-jumpsuit-01.jpg",
+        "fashion-resort-jumpsuit-02.jpg",
+        "fashion-resort-jumpsuit-03.jpg",
+        "fashion-resort-jumpsuit-04.jpg"
+      ],
+      "method": "Still frames from the reel video (720x1280), captured 9 Dec 2026. The post says the jumpsuit was made for a client (@phumenzo)."
+    },
+    {
+      "product": "fashion-draped-halter-set",
+      "post": "https://www.instagram.com/lopafashion/reel/DNI0_7Zqio9/",
+      "files": [
+        "fashion-draped-halter-set-01.jpg",
+        "fashion-draped-halter-set-02.jpg"
+      ],
+      "method": "Still frames from the reel video (712x1266), captured 9 Dec 2026."
+    },
+    {
+      "product": "fashion-balloon-trousers",
+      "post": "https://www.instagram.com/lopafashion/p/Dfm5N1aEcF7/",
+      "files": [
+        "fashion-balloon-trousers-01.jpg",
+        "fashion-balloon-trousers-02.jpg",
+        "fashion-balloon-trousers-03.jpg"
+      ],
+      "method": "From the two 3072px post photos, captured 9 Dec 2026. The caption credits the pants to @lopafashion; the jacket is styling."
+    },
+    {
+      "product": "men-gold-flare-set",
+      "post": "https://www.instagram.com/lopafashion/p/Dc_TX7eDTDO/",
+      "files": [
+        "men-gold-flare-set-01.jpg",
+        "men-gold-flare-set-02.jpg"
+      ],
+      "method": "Cropped from /media/instagram/lopamen-gold-outfit-01.jpg. Photographer mark: ACEPHOTO.ART."
+    },
+    {
+      "product": "trybe-heritage-agbada",
+      "post": "https://www.instagram.com/lopa_trybe/p/DUD1PVkDSyB/",
+      "files": [
+        "trybe-heritage-agbada-01.jpg",
+        "trybe-heritage-agbada-02.jpg"
+      ],
+      "method": "Cropped from /media/instagram/lopatrybe-yoruba-agbada-01.jpg."
+    },
+    {
+      "product": "prime-piped-tuxedo",
+      "post": "https://www.instagram.com/lopaprime/p/DLKvc2UioC_/",
+      "files": [
+        "prime-piped-tuxedo-01.jpg",
+        "prime-piped-tuxedo-02.jpg"
+      ],
+      "method": "Cropped from /media/instagram/lopaprime-black-piped-suit-01.jpg."
+    },
+    {
+      "product": "next-asoebi-gown",
+      "post": "https://www.instagram.com/lopanext/p/Dc3zsrJDXDG/",
+      "files": [
+        "next-asoebi-gown-01.jpg",
+        "next-asoebi-gown-02.jpg"
+      ],
+      "method": "Cropped from /media/instagram/lopanext-asoebi-gown-01.jpg."
+    },
+    {
+      "product": "bridal-wedding-gown",
+      "post": "https://www.instagram.com/lopabridal/p/DMaX3ZNou9s/",
+      "files": [
+        "bridal-wedding-gown-01.jpg",
+        "bridal-wedding-gown-02.jpg"
+      ],
+      "method": "Cropped from /media/instagram/lopabridal-timeless-wedding-gown-01.jpg."
+    }
+  ]
+}
