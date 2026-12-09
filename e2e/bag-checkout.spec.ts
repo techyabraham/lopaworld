@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
+import { settleAnimations } from './support/settle';
 import { expect, test, type Page } from '@playwright/test';
 
 // Fictional catalogue from e2e/support/mock-medusa.mjs, including one flat delivery option and a
@@ -19,6 +20,7 @@ async function fillBag(page: Page) {
 }
 
 async function axe(page: Page, label: string) {
+  await settleAnimations(page);
   const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
   expect(results.violations.map(({ id, impact, nodes }) => `${impact} ${id}: ${nodes.map(({ target }) => target.join(' ')).join(', ')}`), label).toEqual([]);
 }

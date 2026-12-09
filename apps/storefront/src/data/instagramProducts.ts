@@ -11,7 +11,8 @@ export type InstagramEditorialProduct = {
 /** Public product imagery sourced from Lopaworld's official fashion account. */
 export const instagramEditorialProducts: InstagramEditorialProduct[] = [
   {
-    label: 'lopaworld',
+    // Posted by @lopafashion with the LOPA FASHION mark; the post only tags @lopaworld.
+    label: 'fashion',
     name: 'Handcrafted crochet dress',
     description: 'A bold, colourful crochet dress with a one-shoulder silhouette.',
     postUrl: 'https://www.instagram.com/lopafashion/p/Dc03A3ejXvV/',

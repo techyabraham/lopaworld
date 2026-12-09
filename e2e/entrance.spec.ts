@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
+import { settleAnimations } from './support/settle';
 import { expect, test, type Page } from '@playwright/test';
 
 // §8: hero label switch, mobile tab bar, label category rail, Data Saver, dev gallery.
@@ -98,6 +99,7 @@ test('the dev gallery shows every Entrance pattern and passes axe', async ({ pag
     await expect(page.getByRole('button', { name: 'Size XS, sold out' })).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Size L, 1 left' })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth), `overflow at ${width}`).toBeLessThanOrEqual(width);
+    await settleAnimations(page);
     const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
     expect(results.violations.map(({ id, impact, nodes }) => `${impact} ${id}: ${nodes.map(({ target }) => target.join(' ')).join(', ')}`), `axe at ${width}`).toEqual([]);
   }

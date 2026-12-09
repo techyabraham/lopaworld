@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { CSSProperties } from 'react';
 import { notFound } from 'next/navigation';
 import { LABELS } from '@lopaworld/types';
 import { findPublishedRecordsSafely, type CMSRecord } from '../../lib/cms';
@@ -36,7 +37,9 @@ export async function LabelLandingPage({ slug, categoryHandle, searchParams }: {
   if (featuredHandle) {
     try { featured = (await productsForCollectionHandle(featuredHandle, 6)).products.filter((product) => productLabel(product) === slug); } catch { /* The mosaic omits product tiles. */ }
   }
-  const mosaic = [media(label?.heroMedia), ...featured.map((product) => media(product.images?.[0]?.url ? { url: product.images[0].url } : null, product.title))]
+  // Without a curated collection, the mosaic falls back to the label's own products.
+  const mosaicProducts = featured.length ? featured : labelProducts;
+  const mosaic = [media(label?.heroMedia), ...mosaicProducts.map((product) => media(product.images?.[0]?.url ? { url: product.images[0].url } : null, product.title))]
     .filter((item): item is Media => Boolean(item)).slice(0, 3);
 
   // Lookbook: only active, published campaigns related to this label that have hero media.
@@ -57,12 +60,12 @@ export async function LabelLandingPage({ slug, categoryHandle, searchParams }: {
         <div className="label-hero-copy">
           <p className="lw-eyebrow label-hero-eyebrow">{slug === 'lopaworld' ? 'The house' : `${String(position + 1).padStart(2, '0')} · A Lopaworld label`}</p>
           <div>
-            <h1 className="lw-display label-hero-name">{nameParts.length > 1 ? <>{nameParts[0]}<br />{nameParts.slice(1).join(' ')}</> : name}</h1>
+            <h1 className="lw-display label-hero-name" aria-label={name}>{(nameParts.length > 1 ? [nameParts[0], nameParts.slice(1).join(' ')] : [name]).map((line, i) => <span key={line} className="lw-line" aria-hidden="true"><span style={{ '--i': i } as CSSProperties}>{line}</span></span>)}</h1>
             {text(label?.introSummary) && <p className="lw-voice label-hero-voice">{text(label?.introSummary)}</p>}
           </div>
           {Boolean(label?.intro) && <div className="label-hero-intro"><RichContent value={label?.intro} /></div>}
         </div>
-        {mosaic.length > 0 && <div className="label-mosaic" data-count={mosaic.length}>{mosaic.map((item, i) => <img key={item.src} src={item.src} alt={item.alt} width="600" height={i === 0 ? 1000 : 600} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />)}</div>}
+        {mosaic.length > 0 && <div className="label-mosaic" data-count={mosaic.length}>{mosaic.map((item, i) => <img key={item.src} src={item.src} alt={item.alt} width="600" height={i === 0 ? 1000 : 600} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" style={{ '--i': i } as CSSProperties} />)}</div>}
       </div>
     </section>
     <CatalogListing title={name} eyebrow={name} pathname={pathname} filters={filters} products={labelProducts} count={labelProducts.length} categories={categories}

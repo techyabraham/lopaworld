@@ -103,7 +103,7 @@ export function DropSection({ id, heading, products, viewAll }: { id: string; he
         {present.map(({ slug, name }) => <label key={slug} className="lw-chip"><input className="visually-hidden" type="radio" name={`${id}-label`} value={slug} />{name.replace(/^Lopa\s+/, '')}</label>)}
       </fieldset>}
     </div>
-    <ul className="product-grid drop-grid">{products.map((product) => <ProductTile key={product.id} product={product} />)}</ul>
+    <ul className="product-grid drop-grid">{products.map((product, index) => <ProductTile key={product.id} product={product} index={index} />)}</ul>
     {viewAll && <p className="drop-view-all"><Link className="lw-button" data-variant="secondary" href={viewAll}>View all</Link></p>}
   </section>;
 }

@@ -91,7 +91,7 @@ export function getStoreRegion(): Promise<StoreRegion | null> {
   return regionRequest;
 }
 
-const productFields = '*variants.calculated_price,*variants.options,+variants.inventory_quantity,+variants.metadata,*images,*categories,*type,metadata,+created_at,+subtitle';
+const productFields = '*variants.calculated_price,*variants.options,+variants.inventory_quantity,+variants.metadata,*images,*categories,*type,+metadata,+created_at,+subtitle';
 
 export async function listStoreProducts(input: {
   query?: string;

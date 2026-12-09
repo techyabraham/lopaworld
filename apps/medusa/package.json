@@ -7,7 +7,10 @@
     "build": "medusa build",
     "start": "medusa start",
     "typecheck": "tsc --noEmit",
-    "seed": "medusa exec ./src/scripts/seed.ts"
+    "seed": "pnpm --filter @lopaworld/types build && medusa exec ./src/scripts/seed.ts",
+    "seed:demo": "pnpm --filter @lopaworld/types build && medusa exec ./src/scripts/seed.ts",
+    "seed:demo:remove": "pnpm --filter @lopaworld/types build && medusa exec ./src/scripts/remove-demo.ts",
+    "test": "vitest run --dir src"
   },
   "dependencies": {
     "@lopaworld/payment-paystack": "workspace:*",
@@ -28,6 +31,7 @@
     "react-dom": "^18.3.1",
     "react-router-dom": "7.18.2",
     "ts-node": "^10.9.2",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "5.1.0"
   }
 }

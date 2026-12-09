@@ -13,5 +13,5 @@
     "types": ["node"]
   },
   "include": ["medusa-config.ts", "src/**/*.ts"],
-  "exclude": ["node_modules", ".medusa"]
+  "exclude": ["node_modules", ".medusa", "src/**/*.test.ts"]
 }

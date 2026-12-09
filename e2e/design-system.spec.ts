@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
+import { settleAnimations } from './support/settle';
 import { expect, test } from '@playwright/test';
 
 const widths = [360, 480, 768, 1024, 1280, 1536];
@@ -26,6 +27,7 @@ test('type specimen galleries have no WCAG 2.2 AA axe violations', async ({ page
   for (const width of [360, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/dev/type');
+    await settleAnimations(page);
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(results.violations, `axe violations at ${width}px`).toEqual([]);
   }
@@ -35,6 +37,7 @@ test('shared component gallery has no WCAG 2.2 AA axe violations at mobile and d
   for (const width of [360, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/dev/ui');
+    await settleAnimations(page);
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(results.violations, `axe violations at ${width}px`).toEqual([]);
   }

@@ -32,6 +32,9 @@ The master build brief fixes seven destinations and explicitly includes Lopa Bri
 - `TODO_CONFIRM:` Final parent and label descriptions, naming/capitalisation, campaign copy, and whether “Look Important. Be Important.” remains approved website copy.
 - `TODO_CONFIRM:` Whether to use “The Lopa Entrance” and which campaign line, if any, to approve.
 
+- `TODO_CONFIRM:` The demo catalogue (`apps/medusa/src/scripts/demo-catalogue.ts`, December 2026) uses placeholder prices, size runs, stock and made-to-order lead times. Replace with the authoritative catalogue, then run `seed:demo:remove`.
+- `TODO_CONFIRM:` Usage rights for the demo product photos (`apps/storefront/public/media/catalogue/manifest.json`): taken from Lopaworld's public posts, including reel stills and photos of clients and credited photographers (ACEPHOTO.ART; the resort jumpsuit post names the client). Confirm before showing them publicly.
+
 ### Brand identity and media
 
 - `TODO_CONFIRM:` Approve, revise or reject the proposed shared palette and each label accent; supply Bridal's treatment. Check contrast for final text and control uses.

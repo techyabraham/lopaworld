@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
+import { settleAnimations } from './support/settle';
 import { expect, test, type Page } from '@playwright/test';
 
 // Runs against the fictional catalogue in e2e/support/mock-medusa.mjs (started by playwright.config.ts).
@@ -75,6 +76,7 @@ test('the PDP has no WCAG 2.2 AA axe violations at phone and desktop widths', as
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await openPdp(page);
+    await settleAnimations(page);
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(results.violations.map(({ id, impact, nodes }) => `${impact} ${id}: ${nodes.map(({ target }) => target.join(' ')).join(', ')}`), `axe at ${width}px`).toEqual([]);
   }
