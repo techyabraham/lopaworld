@@ -177,7 +177,7 @@ button { color: inherit; font: inherit; }
 
 /* ── Entrance hero v2 ──────────────────────────────────────────────────────────────────────
    A living colour field (CSS blobs, upgraded to a WebGL field after hydration), original label
-   icons and motifs, a floating product collage, a label ticker and, on phones, a story rail.
+   icons and motifs, a floating product collage and, on phones, a story rail.
    Hero palettes are decorative accents per label; text always sits on --label-tone through the
    scrim, so contrast is carried by the label tokens checked in tokens:check. All first-paint
    motion is CSS inside prefers-reduced-motion: no-preference; GSAP layers on after hydration. */
@@ -245,14 +245,8 @@ button { color: inherit; font: inherit; }
 .hero-card-art-icon { width: 62%; height: auto; filter: drop-shadow(0 12px 18px rgb(0 0 0 / 30%)); }
 .hero-card-art .hero-card-art-icon { --hero-a: var(--paper); }
 
-/* Ticker: a tilted band of label names, the house's marquee. Decorative (aria-hidden). */
-.entrance-ticker { position: relative; z-index: 1; margin: 0 -2vw; padding: 12px 0; overflow: hidden; color: var(--ink); background: linear-gradient(90deg, var(--hero-a), var(--hero-b), var(--hero-c)); rotate: -1.4deg; box-shadow: 0 12px 30px -14px rgb(0 0 0 / 60%); }
-.entrance-ticker-track { display: flex; width: max-content; }
-.entrance-ticker-run { display: flex; flex: none; }
-.entrance-ticker-item { display: inline-flex; align-items: center; gap: 12px; padding-inline: 22px; font-stretch: 75%; font-weight: 800; font-size: 1.375rem; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
-.entrance-ticker-item svg { width: 34px; height: 34px; padding: 3px; border-radius: 50%; background: var(--paper); }
 
-/* Label index (tabs): desktop row under the ticker, compact chips on tablets, hidden on phones. */
+/* Label index (tabs): desktop row at the foot of the hero, compact chips on tablets, hidden on phones. */
 .entrance-index { position: relative; display: flex; gap: 10px; padding: 14px var(--gutter); overflow-x: auto; scrollbar-width: none; }
 .entrance-index [role="tab"] { flex: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px 6px 6px; border: 1px solid color-mix(in srgb, var(--label-fg) 30%, transparent); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--label-tone) 55%, transparent); color: inherit; cursor: pointer; transition: background-color 300ms ease, border-color 300ms ease, transform 300ms var(--ease-out-expo, ease); }
 .entrance-index [role="tab"]:hover { transform: translateY(-2px); }
@@ -298,9 +292,6 @@ button { color: inherit; font: inherit; }
   .hero-sticker { width: 56px; height: 56px; top: -14px; right: -14px; }
   .hero-sticker[data-slot="1"], .hero-sticker[data-slot="2"] { width: 44px; height: 44px; }
   .entrance-cta { flex: 1 1 100%; }
-  .entrance-ticker-item { font-size: 1.05rem; }
-  .entrance-ticker-item svg { width: 28px; height: 28px; }
-  .entrance-ticker { margin-bottom: var(--space-4); }
 }
 
 /* Story viewer (dialog). */
@@ -371,8 +362,6 @@ button { color: inherit; font: inherit; }
   .hero-sticker { animation: hero-pop 0.7s cubic-bezier(0.34, 1.8, 0.64, 1) 700ms backwards; }
   .hero-sticker[data-slot="1"] { animation-delay: 820ms; }
   .hero-sticker[data-slot="2"] { animation-delay: 920ms; }
-  .entrance-ticker-track { animation: hero-marquee 34s linear infinite; }
-  .entrance-ticker:hover .entrance-ticker-track { animation-play-state: paused; }
   .story-ring { animation: hero-pop 0.6s cubic-bezier(0.34, 1.8, 0.64, 1) calc(120ms + var(--i, 0) * 60ms) backwards; }
   .story-ring:not([data-seen="true"]) .story-ring-art::before { animation: hero-spin 4s linear infinite; }
   .story-ring:first-child:not([data-seen="true"]) .story-ring-art, li:first-child > .story-ring:not([data-seen="true"]) .story-ring-art { animation: hero-pulse 2.2s ease-in-out 1.2s infinite; }
