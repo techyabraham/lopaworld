@@ -259,3 +259,22 @@ Screenshots: `phase-2/hero-v2-desktop-1440.jpg`, `phase-2/hero-v2-mobile-stories
 | Storefront build (`payload_build` DB) and Medusa build | pass |
 | Local `/store/best-sellers` | `{"products":[]}` (no local orders) |
 | Testimonials visual | checked with three local-only "LOCAL TEST ENTRY" rows inserted into the local DB, then deleted (count 0); nothing seeded or shipped |
+
+## Service strip and homepage speed fix (16 December 2026, cloud session)
+
+### What changed
+- **Service strip**: delivery, returns, payment and support with original flat-colour icons. A dark band on home and a compact list under the product purchase panel. Payload global **Service promises** (enabled flag, up to 6 items); starter copy approved by the owner as placeholders (D-SVC-1) until edited. Additive migration `20261216_090023_service_promises`.
+- **Lighthouse fix for the Entrance hero (PR #8)**: GSAP and the WebGL field now load on first interaction instead of at idle; SplitText splits the headline only at the first label change; the LCP headline rises without starting transparent; the voice-line shimmer runs once instead of looping (it repainted every frame); home, label and product sections hydrate inside their own Suspense boundaries.
+
+### Lighthouse (`pnpm test:lhci`, this session, local 2-core runner, median of 3)
+| Page | master (applied) | branch (applied) | master (simulated TBT) | branch (simulated TBT, earlier run) |
+| --- | --- | --- | --- | --- |
+| `/` | 0.78, LCP 2,527 ms | **0.88–0.89, LCP 1,931 ms** | ~1,480 ms | ~480 ms |
+| `/l/trybe` | 0.91 | 0.92 | ~257 ms | ~348 ms (before Suspense boundaries) |
+| `/shop` | 0.93 | 0.93 | ~391 ms | ~145 ms |
+| `/p/test-agbada` | 0.95 | 0.92 | ~450 ms | ~240 ms |
+
+The assertion still fails narrowly on home (score 0.89 vs ≥ 0.90). On this runner the simulated TBT budget (≤ 200 ms) fails on every page of `master` too, including pages neither PR touches, so absolute values here run high. CI stops at the dependency audit gate before Lighthouse, so CI has not measured either branch.
+
+### Checks
+typecheck ✅ · lint ✅ (0 errors) · unit tests ✅ (storefront 95, medusa 14, paystack 56) · tokens:check ✅ · e2e 31 passed ✅ · storefront build with both migrations applied to a fresh database ✅

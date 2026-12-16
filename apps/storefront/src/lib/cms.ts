@@ -49,6 +49,16 @@ export async function findAnnouncementSafely() {
   }
 }
 
+export async function findServicePromisesSafely() {
+  try {
+    const payload = await getPayload({ config });
+    return await payload.findGlobal({ slug: 'service-promises', draft: false, overrideAccess: false }) as unknown as { enabled?: boolean | null; items?: Array<{ icon?: string | null; title?: string | null; detail?: string | null; url?: string | null }> | null };
+  } catch (error) {
+    logServerError('cms service promises', error);
+    return null;
+  }
+}
+
 export async function findSEODefaultsSafely() {
   try {
     const payload = await getPayload({ config });

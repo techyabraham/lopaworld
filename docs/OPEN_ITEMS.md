@@ -135,7 +135,7 @@ These sections ship hidden or partial and fill in on their own once the data exi
 | "Featured" tab | Medusa collection with handle `featured` holds 2+ products | Create the collection in Medusa admin and add pieces |
 | "In the spotlight" | Always when the catalogue has a priced piece with a photo; uses the first piece of Medusa collection `spotlight` when it exists, otherwise the newest piece with 2+ photos | Optional: create `spotlight` and put the chosen piece first |
 | "Made to order" tab | 2+ of the 12 newest pieces have `metadata.made_to_order = true` | None |
-| Trust strip (delivery, returns, support) | **Not built**: needs approved delivery areas and times, returns window and support hours (see "Delivery and customer policies") | `TODO_CONFIRM:` approve the policy facts, then a strip can be added |
+| Service strip (delivery, returns, payment, support) | **Shown with owner-approved starter copy** (decision D-SVC-1) on the homepage and under the product purchase panel | `TODO_CONFIRM:` replace the starter copy in Payload → Globals → Service promises with confirmed delivery times, returns window and support hours, linking each to its policy page |
 
 ## Public research is not business approval
 

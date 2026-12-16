@@ -1,8 +1,9 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Accordion, Breadcrumb, ErrorState, Gallery } from '@lopaworld/ui';
 import { LABELS } from '@lopaworld/types';
-import { findPublishedRecordsSafely } from '../../lib/cms';
+import { findPublishedRecordsSafely, findServicePromisesSafely } from '../../lib/cms';
 import { listStoreProductsSafely, productLabel, retrieveStoreProduct, type StoreProduct } from '../../lib/store';
 import { formatPrice, variantIsAvailable } from '../../lib/product-options';
 import type { AddAllItem } from '../../lib/add-all';
@@ -14,6 +15,8 @@ import { text } from './content';
 import { TrackEvent } from '../site/TrackEvent';
 import { RecentlyViewed, TrackRecentlyViewed } from './home/RecentlyViewed';
 import { OtherLabels } from './home/OtherLabels';
+import { ServiceStrip } from './home/ServiceStrip';
+import { resolvePromises } from '../../lib/service-promises';
 
 const labelNames = new Map<string, string>(LABELS.map(({ slug, name }) => [slug, name]));
 const labelName = (slug: string) => slug === 'lopaworld' ? 'Lopaworld — The House' : labelNames.get(slug) ?? slug;
@@ -66,11 +69,12 @@ export async function ProductPage({ handle }: { handle: string }) {
   const label = productLabel(product);
   const category = product.categories?.[0];
   const sizeGuideId = text(product.metadata?.size_guide_id);
-  const [guideResult, relatedResult, returnsResult, look] = await Promise.all([
+  const [guideResult, relatedResult, returnsResult, look, promiseResult] = await Promise.all([
     sizeGuideId ? findPublishedRecordsSafely('size-guides', { id: { equals: sizeGuideId } }, 1) : Promise.resolve({ records: [], error: null }),
     listStoreProductsSafely({ limit: 12, order: '-created_at' }),
     findPublishedRecordsSafely('pages', { slug: { equals: 'returns' } }, 1),
     completeTheLook(product),
+    findServicePromisesSafely(),
   ]);
   const sizeGuide = guideResult.records[0];
   const returnsPage = returnsResult.records[0];
@@ -110,6 +114,7 @@ export async function ProductPage({ handle }: { handle: string }) {
           {subtitle && <p className="lw-voice product-subtitle">{subtitle}</p>}
         </div>
         <ProductPurchasePanel product={product} sizeGuide={sizeGuide} saveItem={{ id: product.id, handle: product.handle, title: product.title, image: images[0]?.src }} />
+        <ServiceStrip items={resolvePromises(promiseResult)} compact />
         <div className="product-accordions">
           {description && <Accordion title="Details"><p>{description}</p></Accordion>}
           {text(product.metadata?.fit) && <Accordion title="Fit"><p>{text(product.metadata?.fit)}</p></Accordion>}
@@ -141,7 +146,7 @@ export async function ProductPage({ handle }: { handle: string }) {
     {related.length > 0 && <section className="store-section related-pieces"><header className="section-heading"><p className="lw-eyebrow">Continue exploring</p><h2 className="lw-display">Related pieces</h2></header><ProductGrid products={related} /></section>}
     {schema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />}
     {breadcrumbSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema) }} />}
-    <RecentlyViewed exclude={product.handle} />
-    <OtherLabels current={label} />
+    <Suspense fallback={null}><RecentlyViewed exclude={product.handle} /></Suspense>
+    <Suspense fallback={null}><OtherLabels current={label} /></Suspense>
   </main>;
 }

@@ -1,8 +1,8 @@
-import { Fragment } from 'react';
+import { Fragment, Suspense } from 'react';
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import { LABELS } from '@lopaworld/types';
-import { findHomepageLayoutSafely, findPublishedRecordsSafely, type CMSRecord } from '../../lib/cms';
+import { findHomepageLayoutSafely, findPublishedRecordsSafely, findServicePromisesSafely, type CMSRecord } from '../../lib/cms';
 import { listBestSellersSafely, listStoreProductsSafely, productLabel, productsForCollectionHandle, productsForCollectionHandleSafely, type StoreProduct } from '../../lib/store';
 import { ProductTile } from './ProductGrid';
 import { EntranceHero, type HeroImage, type HeroLabel, type HeroProduct } from './EntranceHero';
@@ -12,6 +12,8 @@ import { ProductTabs, type ProductTabSource } from './home/ProductTabs';
 import { pickSpotlight, ProductSpotlight } from './home/ProductSpotlight';
 import { Testimonials, toTestimonials, type Testimonial } from './home/Testimonials';
 import { RecentlyViewed } from './home/RecentlyViewed';
+import { ServiceStrip } from './home/ServiceStrip';
+import { resolvePromises, type ServicePromise } from '../../lib/service-promises';
 
 // The house slug stays out of the label index and drop chips pending gate D11.
 const LABEL_ORDER = LABELS.filter(({ slug }) => slug !== 'lopaworld');
@@ -47,7 +49,7 @@ const HERO_PRODUCT_LIMIT = 40;
 export const FEATURED_COLLECTION = 'featured';
 export const SPOTLIGHT_COLLECTION = 'spotlight';
 
-type Body = { labels: HeroLabel[]; products: HeroProduct[]; tabs: ProductTabSource[]; newest: StoreProduct[]; spotlight: StoreProduct | null; testimonials: Testimonial[] };
+type Body = { labels: HeroLabel[]; products: HeroProduct[]; tabs: ProductTabSource[]; newest: StoreProduct[]; spotlight: StoreProduct | null; testimonials: Testimonial[]; promises: ServicePromise[] };
 
 function tabSources(newest: StoreProduct[], bestSellers: StoreProduct[], featured: StoreProduct[]): ProductTabSource[] {
   return [
@@ -59,22 +61,25 @@ function tabSources(newest: StoreProduct[], bestSellers: StoreProduct[], feature
 }
 
 /** The commerce body under the hero: labels rail, product tabs, spotlight, testimonials, recently viewed. */
+// Each section sits in its own Suspense boundary so React hydrates them as separate, short tasks
+// (selective hydration) instead of one long task after the hero; this keeps home TBT in budget.
 function BodyTop({ body }: { body: Body }) {
   return <>
-    <LabelRail labels={body.labels} products={body.products} />
-    <ProductTabs sources={body.tabs} newest={body.newest} />
+    <Suspense fallback={null}><LabelRail labels={body.labels} products={body.products} /></Suspense>
+    <Suspense fallback={null}><ProductTabs sources={body.tabs} newest={body.newest} /></Suspense>
   </>;
 }
 function BodyBottom({ body }: { body: Body }) {
   return <>
-    <ProductSpotlight product={body.spotlight} />
+    <Suspense fallback={null}><ProductSpotlight product={body.spotlight} /></Suspense>
     <Testimonials items={body.testimonials} />
-    <RecentlyViewed />
+    <ServiceStrip items={body.promises} />
+    <Suspense fallback={null}><RecentlyViewed /></Suspense>
   </>;
 }
 
 export async function HomePage() {
-  const [layoutResult, labelResult, requestHeaders, catalogue, bestSellers, featured, spotlightPicks, testimonialResult] = await Promise.all([
+  const [layoutResult, labelResult, requestHeaders, catalogue, bestSellers, featured, spotlightPicks, testimonialResult, promiseResult] = await Promise.all([
     findHomepageLayoutSafely(),
     findPublishedRecordsSafely('labels'),
     headers(),
@@ -83,6 +88,7 @@ export async function HomePage() {
     productsForCollectionHandleSafely(FEATURED_COLLECTION, 12),
     productsForCollectionHandleSafely(SPOTLIGHT_COLLECTION, 4),
     findPublishedRecordsSafely('testimonials', {}, 24),
+    findServicePromisesSafely(),
   ]);
   const products = heroProducts(catalogue.products);
   const blocks = layoutResult.layout?.layout ?? [];
@@ -96,6 +102,7 @@ export async function HomePage() {
     labels, products, newest,
     tabs: tabSources(newest.slice(0, 12), bestSellers, featured),
     spotlight: pickSpotlight(spotlightPicks, newest),
+    promises: resolvePromises(promiseResult),
     testimonials: toTestimonials([...testimonialResult.records].sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0))),
   };
 

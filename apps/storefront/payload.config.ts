@@ -13,6 +13,7 @@ import { AnnouncementBar } from './src/globals/AnnouncementBar';
 import { HomepageLayout } from './src/globals/HomepageLayout';
 import { Navigation } from './src/globals/Navigation';
 import { SEODefaults } from './src/globals/SEODefaults';
+import { ServicePromises } from './src/globals/ServicePromises';
 import { migrations } from './src/migrations';
 
 const payloadSecret = process.env.PAYLOAD_SECRET;
@@ -25,7 +26,7 @@ export default buildConfig({
     importMap: { baseDir: process.cwd() },
   },
   collections: [Users, Media, Labels, Campaigns, Stories, SizeGuides, Pages, Testimonials],
-  globals: [HomepageLayout, Navigation, AnnouncementBar, SEODefaults],
+  globals: [HomepageLayout, Navigation, AnnouncementBar, SEODefaults, ServicePromises],
   editor: lexicalEditor(),
   secret: payloadSecret,
   db: postgresAdapter({

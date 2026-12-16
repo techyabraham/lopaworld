@@ -75,3 +75,19 @@ test('recently viewed: product views are remembered in this browser and shown on
   await expect(page.getByRole('list', { name: 'Recently viewed' }).getByRole('link')).toHaveCount(3);
   await expect(page.getByRole('list', { name: 'Recently viewed' }).getByRole('link').first()).toHaveAttribute('href', handles[2]);
 });
+
+test('service strip: starter promises show on home and under the product purchase panel, with the delivery link', async ({ page }) => {
+  await page.goto('/');
+  const strip = page.getByRole('region', { name: 'Delivery, returns and support' });
+  await expect(strip.getByText('Delivery across Nigeria')).toBeVisible();
+  await expect(strip.getByText('7-day returns')).toBeVisible();
+  await expect(strip.getByRole('link', { name: /Delivery across Nigeria/ })).toHaveAttribute('href', '/track-order');
+  await strip.scrollIntoViewIfNeeded();
+  await settleAnimations(page);
+  const results = await new AxeBuilder({ page }).include('.service-strip').withTags(AXE_TAGS).analyze();
+  expect(results.violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ target }) => target.join(' ')).join(', ')}`)).toEqual([]);
+
+  await page.goto('/p/test-agbada');
+  const compact = page.locator('.product-info .service-strip-compact, .service-strip-compact').first();
+  await expect(compact.getByText('Secure payment')).toBeVisible();
+});
