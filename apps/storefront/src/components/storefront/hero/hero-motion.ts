@@ -30,8 +30,6 @@ export function startHeroMotion(root: HTMLElement, options: { onPointer?: (x: nu
   const ctx = gsap.context(() => {
     // First-paint entrances (copy, cards, rings) are CSS keyframes so nothing waits for hydration.
     // GSAP adds what CSS cannot: drawn motifs, a kinetic headline on label change, physics-ish ambient.
-    const headline = root.querySelector<HTMLElement>('.entrance-hero-headline');
-    if (headline) splits.push(SplitText.create(headline, { type: 'chars,words', aria: 'auto' }));
     const intro = gsap.timeline({ defaults: { ease: EASE } });
 
     drawMotifs(root, intro);
@@ -76,6 +74,10 @@ export function startHeroMotion(root: HTMLElement, options: { onPointer?: (x: nu
     /** A label change: cards re-mount (their CSS entrance replays), the headline waves, the name punches in, motifs re-pop. */
     relabel() {
       ctx.add(() => {
+        // Split lazily, on the first label change: splitting at load would replace the headline's
+        // text nodes and make the browser re-time the largest contentful paint.
+        const headline = root.querySelector<HTMLElement>('.entrance-hero-headline');
+        if (!splits.length && headline) splits.push(SplitText.create(headline, { type: 'chars,words', aria: 'auto' }));
         const chars = splits[0]?.chars ?? [];
         if (chars.length) gsap.fromTo(chars, { yPercent: 0 }, { keyframes: { yPercent: [0, -22, 6, 0] }, duration: 0.7, ease: 'power2.out', stagger: { each: 0.025 }, overwrite: 'auto' });
         armFloats();

@@ -47,8 +47,8 @@ const CARDS = 3;
 
 /**
  * The Entrance hero (§5.2), v2. Server-rendered in its first state with a CSS colour field and a
- * CSS entrance, so the headline paints immediately. After hydration, and only when motion is
- * allowed, two lazy modules join: a WebGL colour field (hero-shader) and GSAP choreography
+ * CSS entrance, so the headline paints immediately. On the first interaction, and only when
+ * motion is allowed, two lazy modules join: a WebGL colour field (hero-shader) and GSAP choreography
  * (hero-motion). Selecting a label re-casts tone, palette, copy and collage without navigation.
  * On phones the label index becomes a story rail with a full-screen viewer. Copy comes only from
  * Payload (gate D2) and products only from Medusa; nothing on screen is invented.
@@ -99,12 +99,15 @@ export function EntranceHero({ headline, supportingCopy, image, secondaryCta, la
         }).catch(() => { /* the CSS colour field stays */ });
       }
     };
-    // Let the page become interactive first; idle callback where supported.
-    const hasIdle = typeof window.requestIdleCallback === 'function';
-    const handle = hasIdle ? window.requestIdleCallback(load, { timeout: 1200 }) : window.setTimeout(load, 200);
+    // Load on the visitor's first interaction, not during page load: the CSS colour field, ticker
+    // and entrances already run, and the heavier layers would otherwise compete with the first paint
+    // and inflate LCP/TBT (Lighthouse budget, ADR-015). Any pointer, scroll, touch or key starts them.
+    const events = ['pointermove', 'pointerdown', 'scroll', 'touchstart', 'keydown', 'wheel'] as const;
+    const trigger = () => { events.forEach((name) => window.removeEventListener(name, trigger)); if (!cancelled) load(); };
+    events.forEach((name) => window.addEventListener(name, trigger, { once: true, passive: true }));
     return () => {
       cancelled = true;
-      if (hasIdle) window.cancelIdleCallback(handle); else window.clearTimeout(handle);
+      events.forEach((name) => window.removeEventListener(name, trigger));
       motion.current?.destroy(); motion.current = null;
       shader.current?.destroy(); shader.current = null;
       if (canvasElement) delete canvasElement.dataset.ready;

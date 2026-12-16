@@ -1,11 +1,19 @@
+import { Fragment, Suspense } from 'react';
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import { LABELS } from '@lopaworld/types';
-import { findHomepageLayoutSafely, findPublishedRecordsSafely, type CMSRecord } from '../../lib/cms';
-import { listStoreProductsSafely, productLabel, productsForCollectionHandle, type StoreProduct } from '../../lib/store';
+import { findHomepageLayoutSafely, findPublishedRecordsSafely, findServicePromisesSafely, type CMSRecord } from '../../lib/cms';
+import { listBestSellersSafely, listStoreProductsSafely, productLabel, productsForCollectionHandle, productsForCollectionHandleSafely, type StoreProduct } from '../../lib/store';
 import { ProductTile } from './ProductGrid';
 import { EntranceHero, type HeroImage, type HeroLabel, type HeroProduct } from './EntranceHero';
 import { record, safeHref, text } from './content';
+import { LabelRail } from './home/LabelRail';
+import { ProductTabs, type ProductTabSource } from './home/ProductTabs';
+import { pickSpotlight, ProductSpotlight } from './home/ProductSpotlight';
+import { Testimonials, toTestimonials, type Testimonial } from './home/Testimonials';
+import { RecentlyViewed } from './home/RecentlyViewed';
+import { ServiceStrip } from './home/ServiceStrip';
+import { resolvePromises, type ServicePromise } from '../../lib/service-promises';
 
 // The house slug stays out of the label index and drop chips pending gate D11.
 const LABEL_ORDER = LABELS.filter(({ slug }) => slug !== 'lopaworld');
@@ -19,7 +27,7 @@ function mediaImage(value: unknown, alt?: unknown): HeroImage | null {
 }
 
 /** Label data for the hero index: name, slug, introSummary and image URL only (kept small for the client island). */
-function heroLabels(source: CMSRecord[]): HeroLabel[] {
+export function heroLabels(source: CMSRecord[]): HeroLabel[] {
   return LABEL_ORDER.map(({ slug, name }) => {
     const label = source.find((entry) => entry.slug === slug);
     return { slug, name: text(label?.name) ?? name, introSummary: text(label?.introSummary), image: mediaImage(label?.heroMedia) };
@@ -27,7 +35,7 @@ function heroLabels(source: CMSRecord[]): HeroLabel[] {
 }
 
 /** Collage and story pieces: real Medusa products with a label and an image; titles and images only, never prices. */
-function heroProducts(products: StoreProduct[]): HeroProduct[] {
+export function heroProducts(products: StoreProduct[]): HeroProduct[] {
   return products.flatMap((product) => {
     const label = productLabel(product);
     const src = product.thumbnail ?? product.images?.[0]?.url;
@@ -37,12 +45,50 @@ function heroProducts(products: StoreProduct[]): HeroProduct[] {
 
 const HERO_PRODUCT_LIMIT = 40;
 
+/** Curated Medusa collections the body reads when they exist; each section hides without them. */
+export const FEATURED_COLLECTION = 'featured';
+export const SPOTLIGHT_COLLECTION = 'spotlight';
+
+type Body = { labels: HeroLabel[]; products: HeroProduct[]; tabs: ProductTabSource[]; newest: StoreProduct[]; spotlight: StoreProduct | null; testimonials: Testimonial[]; promises: ServicePromise[] };
+
+function tabSources(newest: StoreProduct[], bestSellers: StoreProduct[], featured: StoreProduct[]): ProductTabSource[] {
+  return [
+    { id: 'new', label: 'New in', products: newest, viewAll: '/new-in' },
+    { id: 'best', label: 'Best sellers', products: bestSellers, viewAll: null },
+    { id: 'featured', label: 'Featured', products: featured, viewAll: `/shop?collection=${FEATURED_COLLECTION}` },
+    { id: 'made-to-order', label: 'Made to order', products: newest.filter((product) => product.metadata?.made_to_order === true), viewAll: null },
+  ];
+}
+
+/** The commerce body under the hero: labels rail, product tabs, spotlight, testimonials, recently viewed. */
+// Each section sits in its own Suspense boundary so React hydrates them as separate, short tasks
+// (selective hydration) instead of one long task after the hero; this keeps home TBT in budget.
+function BodyTop({ body }: { body: Body }) {
+  return <>
+    <Suspense fallback={null}><LabelRail labels={body.labels} products={body.products} /></Suspense>
+    <Suspense fallback={null}><ProductTabs sources={body.tabs} newest={body.newest} /></Suspense>
+  </>;
+}
+function BodyBottom({ body }: { body: Body }) {
+  return <>
+    <Suspense fallback={null}><ProductSpotlight product={body.spotlight} /></Suspense>
+    <Testimonials items={body.testimonials} />
+    <ServiceStrip items={body.promises} />
+    <Suspense fallback={null}><RecentlyViewed /></Suspense>
+  </>;
+}
+
 export async function HomePage() {
-  const [layoutResult, labelResult, requestHeaders, catalogue] = await Promise.all([
+  const [layoutResult, labelResult, requestHeaders, catalogue, bestSellers, featured, spotlightPicks, testimonialResult, promiseResult] = await Promise.all([
     findHomepageLayoutSafely(),
     findPublishedRecordsSafely('labels'),
     headers(),
     listStoreProductsSafely({ limit: HERO_PRODUCT_LIMIT, order: '-created_at' }),
+    listBestSellersSafely(8),
+    productsForCollectionHandleSafely(FEATURED_COLLECTION, 12),
+    productsForCollectionHandleSafely(SPOTLIGHT_COLLECTION, 4),
+    findPublishedRecordsSafely('testimonials', {}, 24),
+    findServicePromisesSafely(),
   ]);
   const products = heroProducts(catalogue.products);
   const blocks = layoutResult.layout?.layout ?? [];
@@ -51,22 +97,40 @@ export async function HomePage() {
   const entranceBlock = blocks.find((block) => block.blockType === 'labelEntrances');
   const blockLabels = Array.isArray(entranceBlock?.labels) ? entranceBlock.labels.map(record).filter((value): value is CMSRecord => Boolean(value?.slug)) : [];
   const labels = heroLabels(blockLabels.length ? blockLabels : published);
-  const hasHero = blocks.some((block) => block.blockType === 'campaignHero');
+  const newest = catalogue.products;
+  const body: Body = {
+    labels, products, newest,
+    tabs: tabSources(newest.slice(0, 12), bestSellers, featured),
+    spotlight: pickSpotlight(spotlightPicks, newest),
+    promises: resolvePromises(promiseResult),
+    testimonials: toTestimonials([...testimonialResult.records].sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0))),
+  };
 
   if (!blocks.length) {
-    const drop = { products: catalogue.products.slice(0, 12) };
     return <main className="home-page" data-page="home">
-      <EntranceHero headline="Lopaworld" supportingCopy={null} image={null} secondaryCta={drop.products.length ? { href: '#drop', label: 'Shop the drop' } : null} labels={labels} products={products} saveData={saveData} />
-      <DropSection id="drop" heading="New in" products={drop.products} viewAll="/new-in" />
+      <EntranceHero headline="Lopaworld" supportingCopy={null} image={null} secondaryCta={newest.length ? { href: '#edit', label: 'Shop the edit' } : null} labels={labels} products={products} saveData={saveData} />
+      <BodyTop body={body} />
+      <BodyBottom body={body} />
     </main>;
   }
 
+  // CMS order wins. The labels rail and the product tabs follow the hero unless the layout places
+  // them itself (labelEntrances / newArrivals blocks); spotlight, testimonials and recently viewed close.
+  const placesTop = blocks.some((block) => block.blockType === 'labelEntrances' || block.blockType === 'newArrivals');
+  const heroIndex = blocks.findIndex((block) => block.blockType === 'campaignHero');
   return <main className="home-page" data-page="home">
-    {blocks.map((block, index) => <HomeBlock key={text(block.id) ?? `${text(block.blockType) ?? 'block'}-${index}`} block={block} index={index} labels={labels} products={products} hasHero={hasHero} saveData={saveData} />)}
+    {!placesTop && heroIndex < 0 && <BodyTop body={body} />}
+    {blocks.map((block, index) => <Fragment key={text(block.id) ?? `${text(block.blockType) ?? 'block'}-${index}`}>
+      <HomeBlock block={block} index={index} body={body} saveData={saveData} />
+      {!placesTop && index === heroIndex && <BodyTop body={body} />}
+    </Fragment>)}
+    <BodyBottom body={body} />
   </main>;
 }
 
-async function HomeBlock({ block, index, labels, products, hasHero, saveData }: { block: Record<string, unknown>; index: number; labels: HeroLabel[]; products: HeroProduct[]; hasHero: boolean; saveData: boolean }) {
+
+async function HomeBlock({ block, index, body, saveData }: { block: Record<string, unknown>; index: number; body: Body; saveData: boolean }) {
+  const { labels, products } = body;
   const type = text(block.blockType);
   if (type === 'campaignHero') {
     const campaign = record(block.campaign);
@@ -75,8 +139,7 @@ async function HomeBlock({ block, index, labels, products, hasHero, saveData }: 
     const label = text(block.ctaLabel);
     return <EntranceHero headline={text(block.headline) ?? 'Lopaworld'} supportingCopy={text(block.supportingCopy)} image={image} secondaryCta={href && label ? { href, label } : null} labels={labels} products={products} saveData={saveData} />;
   }
-  // With a hero on the page, the label index is docked inside it; otherwise it stands alone as tiles.
-  if (type === 'labelEntrances') return hasHero ? null : <LabelTiles heading={text(block.heading)} labels={labels} />;
+  if (type === 'labelEntrances') return <LabelRail labels={labels} products={products} heading={text(block.heading) ?? undefined} />;
   if (type === 'featuredCollection') {
     const handle = text(block.medusaCollectionHandle);
     let products: StoreProduct[] = [];
@@ -85,10 +148,7 @@ async function HomeBlock({ block, index, labels, products, hasHero, saveData }: 
     }
     return <DropSection id={index === 0 ? 'drop' : `drop-${index}`} heading={text(block.heading)} products={products} viewAll={handle ? `/shop?collection=${encodeURIComponent(handle)}` : null} />;
   }
-  if (type === 'newArrivals') {
-    const result = await listStoreProductsSafely({ limit: 12, order: '-created_at' });
-    return <DropSection id="drop" heading={text(block.heading)} products={result.products} viewAll="/new-in" />;
-  }
+  if (type === 'newArrivals') return <ProductTabs sources={body.tabs} newest={body.newest} />;
   if (type === 'occasionLinks') return <OccasionTiles heading={text(block.heading)} links={Array.isArray(block.links) ? block.links : []} />;
   if (type === 'storyFeature') return <JournalCard heading={text(block.heading)} story={record(block.story)} />;
   // Newsletter sign-up waits for gate D8: no placeholder copy for customers.
@@ -146,14 +206,3 @@ function JournalCard({ heading, story }: { heading: string | null; story: Record
     </Link>
   </section>;
 }
-
-function LabelTiles({ heading, labels }: { heading: string | null; labels: HeroLabel[] }) {
-  return <section className="label-tiles-section" aria-label={heading ?? 'Labels'}>
-    {heading && <h2 className="lw-display section-display">{heading}</h2>}
-    <ul className="label-tiles">{labels.map((label) => <li key={label.slug}><Link className="label-tile" href={`/l/${label.slug}`} data-label={label.slug}>
-      {label.image && <img src={label.image.src} alt="" width="480" height="640" loading="lazy" decoding="async" />}
-      <span className="label-tile-text"><span className="label-tile-name">{label.name}</span>{label.introSummary && <span className="lw-voice label-tile-line">{label.introSummary}</span>}</span>
-    </Link></li>)}</ul>
-  </section>;
-}
-

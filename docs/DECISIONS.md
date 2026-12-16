@@ -166,3 +166,12 @@
 - `campaigns.products` relationship (Payload): lets a Lookbook look list its shoppable pieces, as the canvas shows. Today a look renders image, title, `campaignLine`, body and CTA only. A schema change, so expand → migrate → contract after ADR-014 is resolved.
 - `occasions` collection (Payload): the home occasion tiles and the header "Occasions" link currently come from the homepage's `occasionLinks` block. A collection would give each occasion a slug, a tone, a hero and an `/occasions/[slug]` page owned by editorial. Also a schema change.
 - `@lopaworld/ui` split into per-component modules: the package is one `'use client'` file, so every page ships the whole library (9.2 KB gzip); the PDP has 0.3 KB of JS headroom under the 150 KB budget.
+
+## D-SVC-1: Starter service promises shown before policy confirmation (16 December 2026)
+
+- **Context:** The service strip (delivery, returns, payment, support) needs policy facts that are still `TODO_CONFIRM` in `docs/OPEN_ITEMS.md`. The standing rule is to hide modules whose facts are missing.
+- **Decision (owner, in conversation, 16 Dec 2026):** "Add a delivery and returns strip like Minion's… Use information that is best practise. Come up with them, I will edit later." The owner explicitly approved showing best-practice starter copy before confirmation.
+- **How it is contained:** the copy lives in one place (`apps/storefront/src/lib/service-promises.ts`, `STARTER_PROMISES`) and is pre-filled in Payload → Globals → **Service promises**. Once the owner saves items there, the starters are no longer used. The strip can be switched off with "Show the strip".
+- **Starter copy (not confirmed policy):** Delivery across Nigeria (Lagos 1–3 working days, other states 3–7, tracked); 7-day returns on unworn ready-to-wear with tags, made-to-measure final sale; secure payment with Paystack by card, bank transfer or USSD; sizing and styling help Monday to Saturday, 9am–6pm WAT.
+- **Before launch:** the owner must confirm or edit every item. Customers can treat these lines as commitments, so they must match what operations can deliver and the published returns policy.
+

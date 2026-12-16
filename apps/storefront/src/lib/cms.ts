@@ -5,7 +5,7 @@ import { logServerError } from './server-log';
 
 export type CMSRecord = Record<string, unknown> & { id: string; name?: string; title?: string; slug?: string };
 
-export async function findPublishedRecords(collection: 'labels' | 'pages' | 'size-guides' | 'stories' | 'campaigns', where: Record<string, unknown> = {}, limit = 100) {
+export async function findPublishedRecords(collection: 'labels' | 'pages' | 'size-guides' | 'stories' | 'campaigns' | 'testimonials', where: Record<string, unknown> = {}, limit = 100) {
   const payload = await getPayload({ config });
   const result = await payload.find({
     collection,
@@ -18,7 +18,7 @@ export async function findPublishedRecords(collection: 'labels' | 'pages' | 'siz
   return result.docs as unknown as CMSRecord[];
 }
 
-export async function findPublishedRecordsSafely(collection: 'labels' | 'pages' | 'size-guides' | 'stories' | 'campaigns', where: Record<string, unknown> = {}, limit = 100) {
+export async function findPublishedRecordsSafely(collection: 'labels' | 'pages' | 'size-guides' | 'stories' | 'campaigns' | 'testimonials', where: Record<string, unknown> = {}, limit = 100) {
   try {
     return { records: await findPublishedRecords(collection, where, limit), error: null as string | null };
   } catch (error) {
@@ -45,6 +45,16 @@ export async function findAnnouncementSafely() {
     return value as unknown as { enabled?: boolean; message?: string; url?: string; startsAt?: string; endsAt?: string };
   } catch (error) {
     logServerError('cms announcement bar', error);
+    return null;
+  }
+}
+
+export async function findServicePromisesSafely() {
+  try {
+    const payload = await getPayload({ config });
+    return await payload.findGlobal({ slug: 'service-promises', draft: false, overrideAccess: false }) as unknown as { enabled?: boolean | null; items?: Array<{ icon?: string | null; title?: string | null; detail?: string | null; url?: string | null }> | null };
+  } catch (error) {
+    logServerError('cms service promises', error);
     return null;
   }
 }
