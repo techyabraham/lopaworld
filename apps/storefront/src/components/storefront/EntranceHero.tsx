@@ -99,7 +99,7 @@ export function EntranceHero({ headline, supportingCopy, image, secondaryCta, la
         }).catch(() => { /* the CSS colour field stays */ });
       }
     };
-    // Load on the visitor's first interaction, not during page load: the CSS colour field, ticker
+    // Load on the visitor's first interaction, not during page load: the CSS colour field
     // and entrances already run, and the heavier layers would otherwise compete with the first paint
     // and inflate LCP/TBT (Lighthouse budget, ADR-015). Any pointer, scroll, touch or key starts them.
     const events = ['pointermove', 'pointerdown', 'scroll', 'touchstart', 'keydown', 'wheel'] as const;
@@ -143,8 +143,6 @@ export function EntranceHero({ headline, supportingCopy, image, secondaryCta, la
     const frame = window.requestAnimationFrame(() => ring?.focus());
     return () => window.cancelAnimationFrame(frame);
   }, [storyOpen]);
-
-  const tickerNames = labels.length ? labels : [{ slug: 'lopaworld', name: 'Lopaworld' }];
 
   return <section ref={root} className="entrance-hero" data-label={slug} data-ground="ink" data-motion={reducedMotion ? 'off' : 'on'} aria-label="Campaign">
     <div className="entrance-hero-bg" aria-hidden="true">
@@ -202,14 +200,6 @@ export function EntranceHero({ headline, supportingCopy, image, secondaryCta, la
         </div>) : <div key={`${slug}-art`} className="hero-card hero-card-art" data-slot={0} data-depth="1.2">
           <div className="hero-card-float"><div className="hero-card-body"><LabelIcon slug={slug} className="hero-card-art-icon" /></div></div>
         </div>}
-      </div>
-    </div>
-
-    <div className="entrance-ticker" aria-hidden="true">
-      <div className="entrance-ticker-track">
-        {[0, 1].map((copy) => <span key={copy} className="entrance-ticker-run">
-          {[...tickerNames, ...tickerNames].map((label, n) => <span key={`${copy}-${n}-${label.slug}`} className="entrance-ticker-item" data-label={label.slug}><LabelIcon slug={label.slug} />{label.name}</span>)}
-        </span>)}
       </div>
     </div>
 
