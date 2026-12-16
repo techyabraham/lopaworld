@@ -4,7 +4,7 @@ import { LABELS } from '@lopaworld/types';
 import { findHomepageLayoutSafely, findPublishedRecordsSafely, type CMSRecord } from '../../lib/cms';
 import { listStoreProductsSafely, productLabel, productsForCollectionHandle, type StoreProduct } from '../../lib/store';
 import { ProductTile } from './ProductGrid';
-import { EntranceHero, type HeroImage, type HeroLabel } from './EntranceHero';
+import { EntranceHero, type HeroImage, type HeroLabel, type HeroProduct } from './EntranceHero';
 import { record, safeHref, text } from './content';
 
 // The house slug stays out of the label index and drop chips pending gate D11.
@@ -26,12 +26,25 @@ function heroLabels(source: CMSRecord[]): HeroLabel[] {
   });
 }
 
+/** Collage and story pieces: real Medusa products with a label and an image; titles and images only, never prices. */
+function heroProducts(products: StoreProduct[]): HeroProduct[] {
+  return products.flatMap((product) => {
+    const label = productLabel(product);
+    const src = product.thumbnail ?? product.images?.[0]?.url;
+    return label && src ? [{ handle: product.handle, title: product.title, label, image: { src, alt: product.title } }] : [];
+  });
+}
+
+const HERO_PRODUCT_LIMIT = 40;
+
 export async function HomePage() {
-  const [layoutResult, labelResult, requestHeaders] = await Promise.all([
+  const [layoutResult, labelResult, requestHeaders, catalogue] = await Promise.all([
     findHomepageLayoutSafely(),
     findPublishedRecordsSafely('labels'),
     headers(),
+    listStoreProductsSafely({ limit: HERO_PRODUCT_LIMIT, order: '-created_at' }),
   ]);
+  const products = heroProducts(catalogue.products);
   const blocks = layoutResult.layout?.layout ?? [];
   const saveData = requestHeaders.get('save-data') === 'on';
   const published = labelResult.records;
@@ -41,26 +54,26 @@ export async function HomePage() {
   const hasHero = blocks.some((block) => block.blockType === 'campaignHero');
 
   if (!blocks.length) {
-    const drop = await listStoreProductsSafely({ limit: 12, order: '-created_at' });
+    const drop = { products: catalogue.products.slice(0, 12) };
     return <main className="home-page" data-page="home">
-      <EntranceHero headline="Lopaworld" supportingCopy={null} image={null} secondaryCta={drop.products.length ? { href: '#drop', label: 'Shop the drop' } : null} labels={labels} saveData={saveData} />
+      <EntranceHero headline="Lopaworld" supportingCopy={null} image={null} secondaryCta={drop.products.length ? { href: '#drop', label: 'Shop the drop' } : null} labels={labels} products={products} saveData={saveData} />
       <DropSection id="drop" heading="New in" products={drop.products} viewAll="/new-in" />
     </main>;
   }
 
   return <main className="home-page" data-page="home">
-    {blocks.map((block, index) => <HomeBlock key={text(block.id) ?? `${text(block.blockType) ?? 'block'}-${index}`} block={block} index={index} labels={labels} hasHero={hasHero} saveData={saveData} />)}
+    {blocks.map((block, index) => <HomeBlock key={text(block.id) ?? `${text(block.blockType) ?? 'block'}-${index}`} block={block} index={index} labels={labels} products={products} hasHero={hasHero} saveData={saveData} />)}
   </main>;
 }
 
-async function HomeBlock({ block, index, labels, hasHero, saveData }: { block: Record<string, unknown>; index: number; labels: HeroLabel[]; hasHero: boolean; saveData: boolean }) {
+async function HomeBlock({ block, index, labels, products, hasHero, saveData }: { block: Record<string, unknown>; index: number; labels: HeroLabel[]; products: HeroProduct[]; hasHero: boolean; saveData: boolean }) {
   const type = text(block.blockType);
   if (type === 'campaignHero') {
     const campaign = record(block.campaign);
     const image = mediaImage(block.image, block.imageAlt) ?? mediaImage(campaign?.heroMedia, campaign?.heroAlt);
     const href = safeHref(block.ctaUrl);
     const label = text(block.ctaLabel);
-    return <EntranceHero headline={text(block.headline) ?? 'Lopaworld'} supportingCopy={text(block.supportingCopy)} image={image} secondaryCta={href && label ? { href, label } : null} labels={labels} saveData={saveData} />;
+    return <EntranceHero headline={text(block.headline) ?? 'Lopaworld'} supportingCopy={text(block.supportingCopy)} image={image} secondaryCta={href && label ? { href, label } : null} labels={labels} products={products} saveData={saveData} />;
   }
   // With a hero on the page, the label index is docked inside it; otherwise it stands alone as tiles.
   if (type === 'labelEntrances') return hasHero ? null : <LabelTiles heading={text(block.heading)} labels={labels} />;

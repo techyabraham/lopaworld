@@ -213,3 +213,26 @@ Second server on port 3001 with `TRUST_PROXY_HEADERS=true`, `X-Forwarded-Host: s
 
 ### Operational note
 `NEXT_PUBLIC_SITE_URL` is inlined at build time, so the production image must be built with the real origin (Coolify compose already requires it as a build arg). A local `.env` that sets it to another origin than the one you browse (e.g. `http://localhost:3000` while e2e uses `:3017`) makes cart writes 403 by design. Not verified behind the real Coolify/Traefik proxy: no deployment exists yet.
+
+## Entrance hero v2: colour, motion and phone stories (16 December 2026, cloud session)
+
+### What changed
+- `EntranceHero` rebuilt: a per-label colour field (CSS blobs at first paint, upgraded after hydration to a ~1.8 KB gz WebGL field), original flat-colour label icons and West African-inspired motifs (`hero/HeroIcons.tsx`), a floating three-card product collage from real Medusa products, a tilted label ticker, and icon tabs. Label palettes are decorative accents; text sits on `--label-tone` through a scrim.
+- Phones (≤767px): the tablist gives way to a story rail (Welcome + one ring per label) and a lazily loaded full-screen `StoryViewer` (native `<dialog>`; 5s segments; tap, swipe, hold to pause, pause button, arrow keys, Escape; focus returns to the ring of the last story). Reduced motion opens the viewer paused.
+- Motion: first-paint entrances are CSS (no hydration flash, no LCP delay). GSAP 3.15.1 (free incl. SplitText, ScrollTrigger) loads on idle only when motion is allowed: motif draw-in, headline wave on label change, ambient float, pointer parallax via `quickTo`, scroll exit, offscreen pause.
+- `HomePage` passes `products` (handle, title, label, first image; no prices) into the hero. Copy comes only from Payload; stories never invent text (a label with nothing else gets an icon slide with its name and link).
+- Skills vendored in `.claude/skills/` (GreenSock gsap-skills, LottieFiles motion-design-skill; MIT, licences included).
+
+### Checks (this session)
+| Check | Result |
+| --- | --- |
+| `pnpm typecheck` | pass |
+| `pnpm lint` | pass (0 errors; existing `<img>` warnings only) |
+| `pnpm test` | 88 passed (13 files), incl. 4 new `hero/stories.test.ts` |
+| `pnpm tokens:check` | pass (7 label themes, 6 pairs) |
+| `pnpm test:e2e` | 28 passed, incl. new "phone stories" test with axe on the open viewer and the existing hero label-switch test |
+| `pnpm build` (with `.env`, `payload_build` DB) | pass |
+| JS budget | lazy motion chunk 47.8 KB gz (GSAP + ScrollTrigger + SplitText + choreography); shader 1.8 KB gz; story viewer 2.2 KB gz |
+| Reduced motion (Playwright `reducedMotion: 'reduce'`) | `data-motion="off"`, no canvas, no GSAP request, 0 running animations |
+
+Screenshots: `phase-2/hero-v2-desktop-1440.jpg`, `phase-2/hero-v2-mobile-stories-390.jpg` (rail → welcome → label picker → product slide).
