@@ -32,6 +32,34 @@ test('the hero label switch re-casts data-label and the CTA, by pointer and keyb
   await expect(hero).toHaveAttribute('data-label', 'trybe');
 });
 
+test('phone stories: the welcome story opens, jumps to a label, re-casts the hero, closes and restores focus', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/dev/ui');
+  const hero = page.locator('.entrance-hero');
+  await hydrated(page, '.story-ring');
+  await expect(page.locator('.entrance-index')).toBeHidden();
+  const welcome = page.getByRole('button', { name: 'Open the Lopaworld story' });
+  await welcome.click();
+  const viewer = page.getByRole('dialog', { name: 'Lopaworld story' });
+  await expect(viewer).toBeVisible();
+  await expect(viewer.getByText('Welcome to')).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await viewer.getByRole('button', { name: 'Lopa Prime' }).click();
+  await expect(page.getByRole('dialog', { name: 'Lopa Prime story' })).toBeVisible();
+  await expect(page.getByRole('dialog').getByRole('link', { name: 'Shop Lopa Prime' })).toHaveAttribute('href', '/l/prime');
+  // Pause first: the 5s story timer would otherwise advance past Prime while animations settle.
+  await page.getByRole('button', { name: 'Pause story' }).click();
+  await expect(page.getByRole('button', { name: 'Play story' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(hero).toHaveAttribute('data-label', 'prime');
+  await settleAnimations(page);
+  const results = await new AxeBuilder({ page }).include('.story-viewer').withTags(AXE_TAGS).analyze();
+  expect(results.violations.map(({ id, impact, nodes }) => `${impact} ${id}: ${nodes.map(({ target }) => target.join(' ')).join(', ')}`)).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Open the Lopa Prime story' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Open the Lopa Prime story' })).toHaveAttribute('data-seen', 'true');
+});
+
 test('the mobile tab bar navigates and hides while typing in search', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
