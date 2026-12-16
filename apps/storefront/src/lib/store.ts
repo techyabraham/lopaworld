@@ -1,4 +1,5 @@
 import 'server-only';
+import { logServerError } from './server-log';
 
 export type StoreImage = { id?: string; url: string; metadata?: Record<string, unknown> | null };
 export type StoreOption = { id?: string; title: string; values?: Array<string | { id?: string; value?: string }> };
@@ -100,15 +101,39 @@ export async function listStoreProducts(input: {
   order?: string;
   limit?: number;
   offset?: number;
+  ids?: string[];
 } = {}) {
   const region = await getStoreRegion();
   const params = new URLSearchParams({ fields: productFields, limit: String(input.limit ?? 100), offset: String(input.offset ?? 0) });
+  for (const id of input.ids ?? []) params.append('id[]', id);
   if (region) params.set('region_id', region.id);
   if (input.query?.trim()) params.set('q', input.query.trim());
   if (input.categoryId) params.set('category_id', input.categoryId);
   if (input.collectionId) params.set('collection_id', input.collectionId);
   if (input.order) params.set('order', input.order);
   return medusaFetch<{ products: StoreProduct[]; count: number }>(`/store/products?${params}`);
+}
+
+/**
+ * Best sellers ranked by real units sold (Medusa /store/best-sellers), returned in rank order.
+ * Empty until the shop has sales, or when fewer than `minimum` ranked products are still published.
+ */
+export async function listBestSellersSafely(limit = 8, minimum = 4) {
+  try {
+    const { products: ranked = [] } = await medusaFetch<{ products: Array<{ product_id: string; units: number }> }>(`/store/best-sellers?limit=${limit}`);
+    if (ranked.length < minimum) return [] as StoreProduct[];
+    const { products } = await listStoreProducts({ ids: ranked.map(({ product_id }) => product_id), limit: ranked.length });
+    const byId = new Map(products.map((product) => [product.id, product]));
+    const ordered = ranked.flatMap(({ product_id }) => byId.get(product_id) ?? []);
+    return ordered.length >= minimum ? ordered : [];
+  } catch (error) {
+    logServerError('best sellers', error);
+    return [] as StoreProduct[];
+  }
+}
+
+export async function productsForCollectionHandleSafely(handle: string, limit = 12) {
+  try { return (await productsForCollectionHandle(handle, limit)).products; } catch { return [] as StoreProduct[]; }
 }
 
 export async function productsForCollectionHandle(handle: string, limit = 100) {

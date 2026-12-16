@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { OtherLabels } from './home/OtherLabels';
+import { RecentlyViewed } from './home/RecentlyViewed';
 import type { CSSProperties } from 'react';
 import { notFound } from 'next/navigation';
 import { LABELS } from '@lopaworld/types';
@@ -81,6 +83,8 @@ export async function LabelLandingPage({ slug, categoryHandle, searchParams }: {
       <span>{name} is a Lopaworld label.</span>
       {safeHref(label?.instagramUrl) && <a href={safeHref(label?.instagramUrl) ?? undefined} rel="noopener noreferrer">Instagram</a>}
     </footer>
+    <OtherLabels current={slug} />
+    <RecentlyViewed />
   </main>;
 }
 

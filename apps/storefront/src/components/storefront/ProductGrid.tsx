@@ -22,7 +22,8 @@ function imageAlt(product: StoreProduct, index: number) {
 /** Shared-element name: the tile image morphs into the PDP's first gallery image on navigation. */
 export const productImageTransition = (handle: string) => `product-image-${handle}`;
 
-export function ProductTile({ product, as: Tag = 'li', index }: { product: StoreProduct; as?: 'li' | 'div'; index?: number }) {
+/** `morph` (default true) names the image for the tile→PDP morph; pass false when the product already appears on the page. */
+export function ProductTile({ product, as: Tag = 'li', index, morph = true }: { product: StoreProduct; as?: 'li' | 'div'; index?: number; morph?: boolean }) {
   const label = productLabel(product);
   const [first, second] = product.images ?? [];
   const amount = productPrice(product);
@@ -39,7 +40,7 @@ export function ProductTile({ product, as: Tag = 'li', index }: { product: Store
         {first?.url ? (() => {
           const image = <img className="product-tile-main" src={first.url} alt={imageAlt(product, 0)} width="600" height="800" loading={index !== undefined && index < 4 ? 'eager' : 'lazy'} decoding="async" />;
           // Named only inside grids, where each product appears once; a repeated name would cancel the morph.
-          return index === undefined ? image : <ViewTransition name={productImageTransition(product.handle)} share="morph" default="none">{image}</ViewTransition>;
+          return index === undefined || !morph ? image : <ViewTransition name={productImageTransition(product.handle)} share="morph" default="none">{image}</ViewTransition>;
         })() : <span className="product-tile-blank" aria-hidden="true" />}
         {second?.url && <img className="product-tile-alt" src={second.url} alt="" width="600" height="800" loading="lazy" decoding="async" />}
         {badge && <span className="lw-badge product-tile-badge" data-variant={badge.variant}>{badge.label}</span>}

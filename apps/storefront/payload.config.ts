@@ -5,6 +5,7 @@ import { Campaigns } from './src/collections/Campaigns';
 import { Labels } from './src/collections/Labels';
 import { Media } from './src/collections/Media';
 import { Pages } from './src/collections/Pages';
+import { Testimonials } from './src/collections/Testimonials';
 import { SizeGuides } from './src/collections/SizeGuides';
 import { Stories } from './src/collections/Stories';
 import { Users } from './src/collections/Users';
@@ -23,7 +24,7 @@ export default buildConfig({
     user: 'users',
     importMap: { baseDir: process.cwd() },
   },
-  collections: [Users, Media, Labels, Campaigns, Stories, SizeGuides, Pages],
+  collections: [Users, Media, Labels, Campaigns, Stories, SizeGuides, Pages, Testimonials],
   globals: [HomepageLayout, Navigation, AnnouncementBar, SEODefaults],
   editor: lexicalEditor(),
   secret: payloadSecret,

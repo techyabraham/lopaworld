@@ -236,3 +236,26 @@ Second server on port 3001 with `TRUST_PROXY_HEADERS=true`, `X-Forwarded-Host: s
 | Reduced motion (Playwright `reducedMotion: 'reduce'`) | `data-motion="off"`, no canvas, no GSAP request, 0 running animations |
 
 Screenshots: `phase-2/hero-v2-desktop-1440.jpg`, `phase-2/hero-v2-mobile-stories-390.jpg` (rail → welcome → label picker → product slide).
+
+## Home body: label rail, product tabs, spotlight, testimonials, recently viewed (16 December 2026, cloud session)
+
+### What changed
+- **Shop by label**: a swipeable, snapping rail of tall colour cards per label (palette mesh, icon, fanned real product photos, CMS intro line), with buttons, a progress bar and mouse drag. Reused as "Explore other labels" on label and product pages.
+- **Product tabs** ("Pieces to walk in with"): New in, Best sellers, Featured and Made to order. Each tab is backed by real data and hidden when it has fewer than 2 pieces; with fewer than 2 curated tabs, the labels present in the newest pieces fill in. WAI-ARIA tabs with a sliding indicator; cards replay their entrance on switch.
+- **Best sellers** come from a new Medusa route, `GET /store/best-sellers`, that ranks units sold across non-cancelled orders from the last 120 days. It returns only product ids and unit counts.
+- **In the spotlight**: one piece with its photos and the real `ProductPurchasePanel` (options, Medusa price, add to bag, save). The sticky bar is disabled there via the new `sticky` prop.
+- **Testimonials**: a new Payload collection `testimonials`. The migration is additive only (new tables plus one nullable column). Publishing requires recorded consent. The section is hidden until one is published; it renders as a pausable marquee on desktop and a snapping row on phones and with reduced motion.
+- **Recently viewed**: browser-only (localStorage, 12 max, no prices stored); shown on home, product and label pages.
+- **Entrances**: scroll-driven CSS (view timelines) under `prefers-reduced-motion: no-preference`; at rest without support.
+- Each product's tile→PDP morph name is used once per page.
+
+### Checks (this session)
+| Check | Result |
+| --- | --- |
+| `pnpm typecheck` / `pnpm lint` | pass / pass (0 errors) |
+| `pnpm test` | storefront 93, medusa 14, payment-paystack 56 passed (new: `best-sellers.test.ts` 4, `home-data.test.ts` 5) |
+| `pnpm tokens:check` | pass |
+| `pnpm test:e2e` | 30 passed (new `home.spec.ts`: rail links, tab click and arrow keys, hidden data-less tabs, no sticky bar from the spotlight, no empty testimonials, axe on three sections; recently viewed across PDPs and home) |
+| Storefront build (`payload_build` DB) and Medusa build | pass |
+| Local `/store/best-sellers` | `{"products":[]}` (no local orders) |
+| Testimonials visual | checked with three local-only "LOCAL TEST ENTRY" rows inserted into the local DB, then deleted (count 0); nothing seeded or shipped |

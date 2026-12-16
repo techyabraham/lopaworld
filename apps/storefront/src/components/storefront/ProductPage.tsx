@@ -12,6 +12,8 @@ import { ProductGrid, productImageTransition } from './ProductGrid';
 import { AddAllButton } from './CompleteTheEntrance';
 import { text } from './content';
 import { TrackEvent } from '../site/TrackEvent';
+import { RecentlyViewed, TrackRecentlyViewed } from './home/RecentlyViewed';
+import { OtherLabels } from './home/OtherLabels';
 
 const labelNames = new Map<string, string>(LABELS.map(({ slug, name }) => [slug, name]));
 const labelName = (slug: string) => slug === 'lopaworld' ? 'Lopaworld — The House' : labelNames.get(slug) ?? slug;
@@ -97,6 +99,7 @@ export async function ProductPage({ handle }: { handle: string }) {
 
   return <main className="store-page product-page" data-label={label ?? 'lopaworld'}>
     <TrackEvent name="product_view" params={{ item_id: product.id, item_name: product.title, item_label: label ?? 'unknown' }} />
+    <TrackRecentlyViewed item={{ handle: product.handle, title: product.title, image: images[0]?.src ?? null, label: label ?? null }} />
     <Breadcrumb items={[...crumbs, { label: product.title }]} />
     <div className="product-layout">
       <div className="product-gallery">{images.length ? <Gallery images={images} transitionName={productImageTransition(product.handle)} /> : <div className="product-image-blank" aria-hidden="true" />}</div>
@@ -138,5 +141,7 @@ export async function ProductPage({ handle }: { handle: string }) {
     {related.length > 0 && <section className="store-section related-pieces"><header className="section-heading"><p className="lw-eyebrow">Continue exploring</p><h2 className="lw-display">Related pieces</h2></header><ProductGrid products={related} /></section>}
     {schema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />}
     {breadcrumbSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema) }} />}
+    <RecentlyViewed exclude={product.handle} />
+    <OtherLabels current={label} />
   </main>;
 }

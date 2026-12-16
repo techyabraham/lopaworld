@@ -15,7 +15,8 @@ import {
 
 type SavedItem = { id: string; handle: string; title: string; image?: string };
 
-export function ProductPurchasePanel({ product, sizeGuide, saveItem }: { product: StoreProduct; sizeGuide?: CMSRecord; saveItem: SavedItem }) {
+/** `sticky` (default true) shows the mobile sticky add bar once the main button scrolls away; off for in-page spotlights. */
+export function ProductPurchasePanel({ product, sizeGuide, saveItem, sticky = true }: { product: StoreProduct; sizeGuide?: CMSRecord; saveItem: SavedItem; sticky?: boolean }) {
   const options = useMemo(() => product.options ?? [], [product.options]);
   const variants = useMemo(() => product.variants ?? [], [product.variants]);
   const madeToOrder = product.metadata?.made_to_order === true;
@@ -43,11 +44,11 @@ export function ProductPurchasePanel({ product, sizeGuide, saveItem }: { product
   const canAdd = Boolean(variant && available && variantPriced && !busy);
 
   useEffect(() => {
-    if (!addButton.current) return;
+    if (!sticky || !addButton.current) return;
     const observer = new IntersectionObserver(([entry]) => setStickyOpen(!entry.isIntersecting), { threshold: 0.2 });
     observer.observe(addButton.current);
     return () => observer.disconnect();
-  }, []);
+  }, [sticky]);
 
   const missingChoice = !busy && options.some((option) => !selection[optionKey(option)]);
 

@@ -124,6 +124,19 @@ Also open from Phase 2:
 - The order confirmation shows Medusa's order ID, but Track an order needs the numeric order number, which no customer-facing page shows yet.
 - The payment-failure message says "Contact Lopaworld with your checkout email…" but no contact route is published until D5.
 
+### Home body (Dec 2026): sections that wait for owner data
+
+These sections ship hidden or partial and fill in on their own once the data exists. Nothing is invented meanwhile.
+
+| Section | Shows when | Owner action |
+| --- | --- | --- |
+| Testimonials ("In their words") | At least one **published** testimonial in Payload → Testimonials, with "The customer agreed to be quoted" ticked (publishing is blocked without it) | `TODO_CONFIRM:` collect real customer words with consent; add name as the customer agreed, optional city, label, rating, photo (media with rights confirmed) |
+| "Best sellers" tab | At least 4 products with real sales in the last 120 days (Medusa `/store/best-sellers`, ranked by units sold) | None; appears as orders come in |
+| "Featured" tab | Medusa collection with handle `featured` holds 2+ products | Create the collection in Medusa admin and add pieces |
+| "In the spotlight" | Always when the catalogue has a priced piece with a photo; uses the first piece of Medusa collection `spotlight` when it exists, otherwise the newest piece with 2+ photos | Optional: create `spotlight` and put the chosen piece first |
+| "Made to order" tab | 2+ of the 12 newest pieces have `metadata.made_to_order = true` | None |
+| Trust strip (delivery, returns, support) | **Not built**: needs approved delivery areas and times, returns window and support hours (see "Delivery and customer policies") | `TODO_CONFIRM:` approve the policy facts, then a strip can be added |
+
 ## Public research is not business approval
 
 The proposal's descriptions and service statements were gathered from public storefront/social listings and third-party sources. The live public catalogue currently surfaces categories under Trybe, Men, Prime, Fashion and Next, but a public listing is only a migration clue; the owner still needs to approve the new catalogue and label assignments. The proposal itself notes that public delivery/returns snippets, social-profile copy and marketplace terms do not establish the direct-store rules. Reconfirm any public-facing claims with Lopaworld before launch.
