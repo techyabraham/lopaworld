@@ -278,3 +278,23 @@ The assertion still fails narrowly on home (score 0.89 vs ≥ 0.90). On this run
 
 ### Checks
 typecheck ✅ · lint ✅ (0 errors) · unit tests ✅ (storefront 95, medusa 14, paystack 56) · tokens:check ✅ · e2e 31 passed ✅ · storefront build with both migrations applied to a fresh database ✅
+
+## Entrance hero v3: endless label slider (17 December 2026, cloud session)
+
+### What changed
+- The hero is a looping slider: Lopaworld (house slide, CMS headline), then one slide per label (name and CMS intro), then back to the start. Each slide re-casts tone, palette, collage and stickers, with a radial colour wash in the travel direction and copy that slides in from that side.
+- Auto-advance every 6.5 s. It starts after the visitor's first interaction (pointer, scroll, touch, key), so slide changes never land inside page-load measurement. It pauses on hover, keyboard focus, when off screen, while a story is open, or via the Pause button (WCAG 2.2.2). Reduced motion starts paused; the `/dev/ui` gallery passes `autoplay={false}`.
+- Slide bar: one tab per slide with a progress fill in that slide's own palette, plus Pause/Play, Previous and Next. Tabs and keyboard (arrows, Home, End), touch swipe, and arrows that loop both ways. `aria-roledescription` carousel/slide; the tabs control the slide panel.
+- All slide copies are stacked in one grid cell (only the active one visible and not inert), so slide changes never shift the page. A single stable visually hidden `<h1>` carries the CMS headline. Below 1024 px each title word takes its own line, so the web-font swap cannot change the line count.
+- The hero hydrates in its own Suspense boundary. SplitText was removed from the motion module; the scroll fade now targets the copies container with opacity only.
+- Removed the experimental outlined watermark (it competed for LCP).
+
+### Checks (this session)
+| Check | Result |
+| --- | --- |
+| typecheck / lint / unit / tokens | pass / pass (0 errors) / pass / pass |
+| `pnpm test:e2e` | 32 passed (hero: house slide first, tab, keyboard, Home/End, looping arrows, stable h1; home: no advance before interaction, advances after it, pause holds, touch swipe) |
+| Lighthouse applied pass (`lighthouserc.applied.cjs`), local runner | **passes**: `/` 0.91 median, LCP 1,868 ms, CLS 0.000; `/l/trybe` 0.93; `/shop` 0.91; PDP 0.92 (master here: `/` 0.78, LCP 2,527 ms) |
+| Lighthouse simulated TBT pass | not re-run; on this runner it fails on every page of master too (see above) |
+
+Screenshots: `phase-2/hero-slider-desktop.jpg`, `phase-2/hero-slider-mobile.jpg`.

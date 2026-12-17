@@ -12,24 +12,67 @@ test.beforeEach(async ({ context }) => {
 
 const hydrated = (page: Page, selector: string) => page.waitForFunction((sel) => Object.keys(document.querySelector(sel) ?? {}).some((key) => key.startsWith('__react')), selector);
 
-test('the hero label switch re-casts data-label and the CTA, by pointer and keyboard', async ({ page }) => {
+test('the hero slider opens on the house slide and re-casts data-label, copy and CTA by tab, keyboard, arrows and swipe', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/dev/ui');
   const hero = page.locator('.entrance-hero');
   await hydrated(page, '.entrance-index [role="tab"]');
-  await expect(hero).toHaveAttribute('data-label', 'trybe');
-  await expect(hero.getByRole('link', { name: 'Enter Lopa Trybe' })).toHaveAttribute('href', '/l/trybe');
+  await expect(hero).toHaveAttribute('aria-roledescription', 'carousel');
+  await expect(hero).toHaveAttribute('data-label', 'lopaworld');
+  await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Sample headline.');
+  await expect(page.getByRole('tab', { name: /Lopaworld/ })).toHaveAttribute('aria-selected', 'true');
   await page.getByRole('tab', { name: /Lopa Prime/ }).click();
   await expect(hero).toHaveAttribute('data-label', 'prime');
+  await expect(hero.locator('.entrance-hero-copy[data-active]')).toContainText('Lopa Prime');
+  await expect(hero.locator('.entrance-hero-copy:not([data-active])').first()).toBeHidden();
   await expect(hero.getByRole('link', { name: 'Enter Lopa Prime' })).toHaveAttribute('href', '/l/prime');
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('tab', { name: /Lopa Bridal/ })).toBeFocused();
   await expect(page.getByRole('tab', { name: /Lopa Bridal/ })).toHaveAttribute('aria-selected', 'true');
   await expect(hero).toHaveAttribute('data-label', 'bridal');
   await page.keyboard.press('Home');
-  await expect(hero).toHaveAttribute('data-label', 'trybe');
-  await page.keyboard.press('Enter');
-  await expect(hero).toHaveAttribute('data-label', 'trybe');
+  await expect(hero).toHaveAttribute('data-label', 'lopaworld');
+  // The page keeps one stable h1 whichever slide shows.
+  await page.keyboard.press('End');
+  await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Sample headline.');
+  // Arrows loop endlessly in both directions.
+  const last = await hero.getAttribute('data-label');
+  await page.getByRole('button', { name: 'Next slide' }).click();
+  await expect(hero).toHaveAttribute('data-label', 'lopaworld');
+  await page.getByRole('button', { name: 'Previous slide' }).click();
+  await expect(hero).toHaveAttribute('data-label', last ?? '');
+  // The gallery hero does not auto-advance, so it offers no pause control.
+  await expect(page.getByRole('button', { name: /Pause slides|Play slides/ })).toHaveCount(0);
+});
+
+test('the home hero auto-advances after the first interaction, pauses on request, and swipes on touch', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await context.addInitScript(() => { try { localStorage.setItem('lopaworld-analytics-consent', 'rejected'); } catch { /* storage blocked */ } });
+  const page = await context.newPage();
+  await page.goto('/');
+  const hero = page.locator('.entrance-hero');
+  await hydrated(page, '.entrance-index [role="tab"]');
+  await expect(hero).toHaveAttribute('data-label', 'lopaworld');
+  // It stays put until the visitor first interacts, so slide changes never land inside page load.
+  await page.waitForTimeout(7_500);
+  await expect(hero).toHaveAttribute('data-label', 'lopaworld');
+  await page.mouse.move(20, 20);
+  // Then one cycle is 6.5s; it moves on by itself.
+  await expect(hero).not.toHaveAttribute('data-label', 'lopaworld', { timeout: 12_000 });
+  const pause = page.getByRole('button', { name: 'Pause slides' });
+  await pause.click();
+  await expect(page.getByRole('button', { name: 'Play slides' })).toHaveAttribute('aria-pressed', 'true');
+  const held = await hero.getAttribute('data-label');
+  await page.waitForTimeout(7_500);
+  await expect(hero).toHaveAttribute('data-label', held ?? '');
+  // Swipe left goes forward.
+  const box = await page.locator('.entrance-hero-inner').boundingBox();
+  if (!box) throw new Error('no hero box');
+  const y = box.y + Math.min(box.height / 2, 200);
+  await page.dispatchEvent('.entrance-hero-inner', 'pointerdown', { pointerType: 'touch', clientX: box.x + box.width * 0.8, clientY: y, isPrimary: true });
+  await page.dispatchEvent('.entrance-hero-inner', 'pointerup', { pointerType: 'touch', clientX: box.x + box.width * 0.2, clientY: y, isPrimary: true });
+  await expect(hero).not.toHaveAttribute('data-label', held ?? '');
+  await context.close();
 });
 
 test('phone stories: the welcome story opens, jumps to a label, re-casts the hero, closes and restores focus', async ({ page }) => {
@@ -37,7 +80,8 @@ test('phone stories: the welcome story opens, jumps to a label, re-casts the her
   await page.goto('/dev/ui');
   const hero = page.locator('.entrance-hero');
   await hydrated(page, '.story-ring');
-  await expect(page.locator('.entrance-index')).toBeHidden();
+  // On phones the slide bar sits under the story rail as slim segments.
+  await expect(page.getByRole('tablist', { name: 'Slides' })).toBeVisible();
   const welcome = page.getByRole('button', { name: 'Open the Lopaworld story' });
   await welcome.click();
   const viewer = page.getByRole('dialog', { name: 'Lopaworld story' });
