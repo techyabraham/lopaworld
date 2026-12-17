@@ -1,25 +1,23 @@
 /**
  * Entrance hero motion, loaded with a dynamic import only when the visitor allows motion.
  * Personality: energetic. Signature ease: expo.out. Three layers:
- *   primary   – (CSS) headline and collage cards fly in; (GSAP) the headline waves on label change;
+ *   primary   – (CSS) slide copy and collage cards fly in on every slide change;
  *   secondary – motifs draw in and re-pop, the label name punches in;
  *   ambient   – cards float, the pointer tilts the collage, the hero eases away on scroll.
  * The first-paint entrance is CSS (see globals.css "Entrance hero v2"); this module layers on top.
  * Only transforms and opacity are animated. Everything is created inside one gsap.context so a
- * single revert() removes every tween, ScrollTrigger and SplitText wrapper.
+ * single revert() removes every tween and ScrollTrigger.
  */
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SplitText } from 'gsap/SplitText';
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.registerPlugin(ScrollTrigger);
 
 export type HeroMotion = { relabel(): void; destroy(): void };
 
 const EASE = 'expo.out';
 
 export function startHeroMotion(root: HTMLElement, options: { onPointer?: (x: number, y: number) => void } = {}): HeroMotion {
-  let splits: SplitText[] = [];
   let floats: gsap.core.Tween[] = [];
   let onScreen = true;
   const armFloats = () => {
@@ -65,31 +63,22 @@ export function startHeroMotion(root: HTMLElement, options: { onPointer?: (x: nu
       onToggle: (self) => { onScreen = self.isActive; floats.forEach((tween) => (onScreen ? tween.resume() : tween.pause())); },
     });
     gsap.to(root.querySelectorAll('.entrance-hero-collage'), { yPercent: -12, ease: 'none', scrollTrigger: { trigger: root, start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.to(root.querySelectorAll('.entrance-hero-copy'), { y: 60, autoAlpha: 0.25, ease: 'none', scrollTrigger: { trigger: root, start: '30% top', end: 'bottom top', scrub: true } });
+    gsap.to(root.querySelectorAll('.entrance-hero-copies'), { y: 60, opacity: 0.25, ease: 'none', scrollTrigger: { trigger: root, start: '30% top', end: 'bottom top', scrub: true } });
 
     return () => root.removeEventListener('pointermove', onMove);
   }, root);
 
   return {
-    /** A label change: cards re-mount (their CSS entrance replays), the headline waves, the name punches in, motifs re-pop. */
+    /** A slide change: copy and cards re-mount (their CSS entrance replays); floats re-arm and motifs re-pop. */
     relabel() {
       ctx.add(() => {
-        // Split lazily, on the first label change: splitting at load would replace the headline's
-        // text nodes and make the browser re-time the largest contentful paint.
-        const headline = root.querySelector<HTMLElement>('.entrance-hero-headline');
-        if (!splits.length && headline) splits.push(SplitText.create(headline, { type: 'chars,words', aria: 'auto' }));
-        const chars = splits[0]?.chars ?? [];
-        if (chars.length) gsap.fromTo(chars, { yPercent: 0 }, { keyframes: { yPercent: [0, -22, 6, 0] }, duration: 0.7, ease: 'power2.out', stagger: { each: 0.025 }, overwrite: 'auto' });
         armFloats();
-        gsap.fromTo(root.querySelectorAll('.entrance-hero-name, .entrance-hero-line'), { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.7, ease: EASE, stagger: 0.06, overwrite: 'auto' });
         gsap.fromTo(root.querySelectorAll('[data-pop]'), { scale: 0.2, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.8, ease: 'back.out(2)', stagger: { each: 0.03, from: 'random' }, overwrite: 'auto' });
       });
     },
     destroy() {
       floats.forEach((tween) => tween.kill());
       ctx.revert();
-      splits.forEach((split) => split.revert());
-      splits = [];
     },
   };
 }

@@ -108,7 +108,8 @@ export async function HomePage() {
 
   if (!blocks.length) {
     return <main className="home-page" data-page="home">
-      <EntranceHero headline="Lopaworld" supportingCopy={null} image={null} secondaryCta={newest.length ? { href: '#edit', label: 'Shop the edit' } : null} labels={labels} products={products} saveData={saveData} />
+      {/* Own Suspense boundary: the hero hydrates as its own task, apart from the sections below. */}
+      <Suspense fallback={null}><EntranceHero headline="Lopaworld" supportingCopy={null} image={null} secondaryCta={newest.length ? { href: '#edit', label: 'Shop the edit' } : null} labels={labels} products={products} saveData={saveData} /></Suspense>
       <BodyTop body={body} />
       <BodyBottom body={body} />
     </main>;
@@ -137,7 +138,7 @@ async function HomeBlock({ block, index, body, saveData }: { block: Record<strin
     const image = mediaImage(block.image, block.imageAlt) ?? mediaImage(campaign?.heroMedia, campaign?.heroAlt);
     const href = safeHref(block.ctaUrl);
     const label = text(block.ctaLabel);
-    return <EntranceHero headline={text(block.headline) ?? 'Lopaworld'} supportingCopy={text(block.supportingCopy)} image={image} secondaryCta={href && label ? { href, label } : null} labels={labels} products={products} saveData={saveData} />;
+    return <Suspense fallback={null}><EntranceHero headline={text(block.headline) ?? 'Lopaworld'} supportingCopy={text(block.supportingCopy)} image={image} secondaryCta={href && label ? { href, label } : null} labels={labels} products={products} saveData={saveData} /></Suspense>;
   }
   if (type === 'labelEntrances') return <LabelRail labels={labels} products={products} heading={text(block.heading) ?? undefined} />;
   if (type === 'featuredCollection') {

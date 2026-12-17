@@ -23,7 +23,7 @@ export default function UiGalleryPage() {
     <p>Check at 360 px and with a keyboard.</p>
 
     <section className="gallery-section" aria-labelledby="g-hero"><h2 id="g-hero">Entrance hero — three labels</h2>
-      <EntranceHero headline="Sample headline. Voice line." supportingCopy={null} image={null} secondaryCta={null} labels={heroLabels} />
+      <EntranceHero headline="Sample headline. Voice line." supportingCopy={null} image={null} secondaryCta={null} labels={heroLabels} autoplay={false} />
     </section>
     <section className="gallery-section" aria-labelledby="g-drop"><h2 id="g-drop">The Drop</h2>
       <DropSection id="gallery-drop" heading="New in" products={tilePermutations} viewAll="/dev/ui" />
